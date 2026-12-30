@@ -1,51 +1,51 @@
 [build-system]
-requires = ["setuptools>=77.0.3"]
 build-backend = "setuptools.build_meta"
+requires = ["setuptools>=77.0.3"]
 
 [project]
-name = "done-that"
-version = "0.1.0"
-authors = [{ name = "Teaminds" }]
+authors = [{name = "Teaminds"}]
+dependencies = [
+  "jsonschema",
+  "Markdown",
+  "platformdirs",
+  "PySide6",
+]
 description = "A desktop app for collecting achievements from classic game saves."
-readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
+name = "done-that"
+readme = "README.md"
 requires-python = ">=3.11"
-dependencies = [
-    "jsonschema",
-    "Markdown",
-    "platformdirs",
-    "PySide6",
-]
+version = "0.1.1"
 
 [project.optional-dependencies]
-test = ["pytest"]
+all-content = ["done-that[space-quest-v]"]
 build = ["pyinstaller>=6.22,<7"]
 space-quest-v = ["dclimplode"]
-all-content = ["done-that[space-quest-v]"]
+test = ["pytest"]
 
 [project.urls]
-Homepage = "https://github.com/Teaminds"
+Homepage = "https://github.com/Teaminds/done_that"
 
 [tool.setuptools]
 include-package-data = false
 
 [tool.setuptools.packages.find]
-where = ["src"]
 namespaces = false
+where = ["src"]
 
 [tool.setuptools.package-data]
 done_that = [
-    "catalog/**/*.toml",
-    "catalog/licenses/*.txt",
-    "catalog/achievements/*/licenses/*.txt",
-    "core/configs/*.toml",
-    "core/contributions.toml",
-    "core/licenses/*.txt",
-    "gui/assets/**/*",
-    "gui/contributions.toml",
-    "gui/licenses/*.txt",
-    "gui/locales/*.toml",
+  "catalog/**/*.toml",
+  "catalog/licenses/*.txt",
+  "catalog/achievements/*/licenses/*.txt",
+  "core/configs/*.toml",
+  "core/contributions.toml",
+  "core/licenses/*.txt",
+  "gui/assets/**/*",
+  "gui/contributions.toml",
+  "gui/licenses/*.txt",
+  "gui/locales/*.toml",
 ]
 
 [tool.pytest.ini_options]
@@ -53,5 +53,5 @@ testpaths = ["tests"]
 
 [tool.coverage.run]
 # Discover unexecuted package files when VS Code passes --cov=.
-source_pkgs = ["done_that"]
 omit = ["*/done_that/catalog/achievements/*"]
+source_pkgs = ["done_that"]

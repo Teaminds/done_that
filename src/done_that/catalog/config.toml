@@ -2,40 +2,41 @@
 contribution_type = "project_contribution"
 who_name = "[Teaminds](https://github.com/Teaminds)"
 [contributions.author.description]
-en = "I made Done That because I thought old games deserved medals. That’s how I ended up digging through decades-old save files."
-ru = "Автор всей этой затеи. Я подумал, что за старые игры тоже полагаются медали. Так я и оказался по уши в сейвах тридцатилетней давности."
+en = "That’s me. I made Done That. I think every game deserves an achievement for completing it. A way to say, “I did it.” You can read more on the [project page](https://github.com/Teaminds/done_that)."
+fr = "C’est moi. J’ai créé Done That. Je pense que chaque jeu mérite un succès pour l’avoir terminé. Une façon de dire « J’ai réussi ». Vous pouvez en savoir plus sur la [page du projet](https://github.com/Teaminds/done_that)."
+ru = 'Это я. Автор Done That. Я считаю, что каждая игра достойна достижения за прохождение. Достойна отметки "Я это сделал". Подробнее о проекте можете почитать на его [странице](https://github.com/Teaminds/done_that).'
 
 [contributions.ai]
 contribution_type = "project_contribution"
 who_name = "AI"
 [contributions.ai.description]
-en = "AI was used extensively to write code and played a smaller role in other areas of the project. AI involvement code **24302**. [Details](https://github.com/Teaminds/)"
-ru = "ИИ активно использовался при написании кода и в меньшей степени в других областях проекта. Код вовлечения ИИ в разработку — **24302**. [Подробнее](https://github.com/Teaminds/)"
-fr = "L’IA a été largement utilisée pour écrire le code et a joué un rôle plus limité dans les autres domaines du projet. Code de participation de l’IA au développement **24302**. [En savoir plus](https://github.com/Teaminds/)"
+en = "AI was used extensively to write code and played a smaller role in other areas of the project. AI involvement code **24302**. [Details](https://github.com/Teaminds/done_that/blob/HEAD/README.md#use-of-ai)"
+fr = "L’IA a été largement utilisée pour écrire le code et a joué un rôle plus limité dans les autres domaines du projet. Code de participation de l’IA au développement **24302**. [En savoir plus](https://github.com/Teaminds/done_that/blob/HEAD/README.md#use-of-ai)"
+ru = "ИИ активно использовался при написании кода и в меньшей степени в других областях проекта. Код вовлечения ИИ в разработку — **24302**. [Подробнее](https://github.com/Teaminds/done_that/blob/HEAD/README.md#use-of-ai)"
 
 [contributions.pyinstaller]
 contribution_type = "asset"
 who_name = "[PyInstaller](https://pyinstaller.org/)"
 [contributions.pyinstaller.description]
 en = "Packages Done That and its dependencies as a standalone Windows app."
-ru = "Упаковывает Done That и его зависимости в автономное приложение для Windows."
 fr = "Regroupe Done That et ses dépendances dans une application Windows autonome."
+ru = "Упаковывает Done That и его зависимости в автономное приложение для Windows."
 
 [contributions.setuptools]
 contribution_type = "asset"
 who_name = "[setuptools](https://setuptools.pypa.io/)"
 [contributions.setuptools.description]
 en = "Builds the Python package for Done That and supports editable installs during development."
-ru = "Собирает Python-пакет Done That и позволяет установить его в режиме разработки."
 fr = "Construit le paquet Python de Done That et permet de l’installer en mode éditable pour le développement."
+ru = "Собирает Python-пакет Done That и позволяет установить его в режиме разработки."
 
 [contributions.pytest]
 contribution_type = "asset"
 who_name = "[pytest](https://docs.pytest.org/)"
 [contributions.pytest.description]
 en = "Runs automated tests. The optional [pytest-cov](https://pytest-cov.readthedocs.io/) plugin uses [Coverage.py](https://coverage.readthedocs.io/) to measure test coverage."
-ru = "Запускает автоматические тесты. Необязательный плагин [pytest-cov](https://pytest-cov.readthedocs.io/) использует [Coverage.py](https://coverage.readthedocs.io/) для измерения покрытия кода тестами."
 fr = "Exécute les tests automatisés. Le module facultatif [pytest-cov](https://pytest-cov.readthedocs.io/) utilise [Coverage.py](https://coverage.readthedocs.io/) pour mesurer la couverture des tests."
+ru = "Запускает автоматические тесты. Необязательный плагин [pytest-cov](https://pytest-cov.readthedocs.io/) использует [Coverage.py](https://coverage.readthedocs.io/) для измерения покрытия кода тестами."
 
 [how_it_works_page.title]
 en = 'How it works'
