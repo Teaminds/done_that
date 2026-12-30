@@ -1,0 +1,2 @@
+# dclimplode's Windows build uses the older setuptools compiler API.
+setuptools==80.9.0

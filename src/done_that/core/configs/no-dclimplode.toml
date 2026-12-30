@@ -1,0 +1,18 @@
+[platforms]
+mode = "all"
+
+[games]
+mode = "all"
+
+[products]
+mode = "all"
+
+[achievements]
+mode = "except"
+ids = ["space_quest_v_done"]
+
+[languages]
+mode = "all"
+
+[contributions]
+mode = "all"

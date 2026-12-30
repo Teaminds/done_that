@@ -1,0 +1,17 @@
+[platforms]
+mode = "all"
+
+[games]
+mode = "all"
+
+[products]
+mode = "all"
+
+[achievements]
+mode = "all"
+
+[languages]
+mode = "all"
+
+[contributions]
+mode = "all"

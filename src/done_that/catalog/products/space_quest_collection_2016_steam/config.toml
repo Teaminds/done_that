@@ -1,0 +1,12 @@
+id_at_platform = "10110"
+name = "Space Quest Collection"
+platform = "local"
+potential_save_folder = [
+  '{GamesFolder}\Space Quest Collection',
+  '{GamesFolder}\Space Quest Collection\2016_SpaceQuestCollection',
+  'C:\Program Files (x86)\Steam\steamapps\common\Space Quest Collection\2016_SpaceQuestCollection',
+  'C:\Program Files (x86)\Steam\steamapps\common\Space Quest Collection',
+  '{Documents}\Space Quest Collection\2016_SpaceQuestCollection',
+  '{Documents}\2016_SpaceQuestCollection',
+  '{Documents}\SpaceQuestCollection',
+]

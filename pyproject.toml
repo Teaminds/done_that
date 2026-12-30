@@ -1,0 +1,57 @@
+[build-system]
+requires = ["setuptools>=77.0.3"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "done-that"
+version = "0.1.0"
+authors = [{ name = "Teaminds" }]
+description = "A desktop app for collecting achievements from classic game saves."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+dependencies = [
+    "jsonschema",
+    "Markdown",
+    "platformdirs",
+    "PySide6",
+]
+
+[project.optional-dependencies]
+test = ["pytest"]
+build = ["pyinstaller>=6.22,<7"]
+space-quest-v = ["dclimplode"]
+all-content = ["done-that[space-quest-v]"]
+
+[project.urls]
+Homepage = "https://github.com/Teaminds"
+
+[tool.setuptools]
+include-package-data = false
+
+[tool.setuptools.packages.find]
+where = ["src"]
+namespaces = false
+
+[tool.setuptools.package-data]
+done_that = [
+    "catalog/**/*.toml",
+    "catalog/licenses/*.txt",
+    "catalog/achievements/*/licenses/*.txt",
+    "core/configs/*.toml",
+    "core/contributions.toml",
+    "core/licenses/*.txt",
+    "gui/assets/**/*",
+    "gui/contributions.toml",
+    "gui/licenses/*.txt",
+    "gui/locales/*.toml",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.coverage.run]
+# Discover unexecuted package files when VS Code passes --cov=.
+source_pkgs = ["done_that"]
+omit = ["*/done_that/catalog/achievements/*"]
