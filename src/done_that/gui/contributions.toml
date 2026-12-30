@@ -1,0 +1,41 @@
+[qt]
+contribution_type = "asset"
+who_name = "[Qt](https://www.qt.io/) / PySide6 / Shiboken6"
+[qt.description]
+en = "Done That uses Qt with PySide6 and Shiboken6 for its desktop interface under GNU LGPL v3. [Third-party notices for Qt](https://doc.qt.io/qt-6/licenses-used-in-qt.html) and [Qt for Python](https://doc.qt.io/qtforpython-6/licenses.html)."
+ru = "Интерфейс Done That использует Qt, PySide6 и Shiboken6 по GNU LGPL v3. [Лицензии сторонних компонентов Qt](https://doc.qt.io/qt-6/licenses-used-in-qt.html) и [Qt for Python](https://doc.qt.io/qtforpython-6/licenses.html)."
+fr = "L’interface de Done That utilise Qt, PySide6 et Shiboken6 sous GNU LGPL v3. [Licences des composants tiers de Qt](https://doc.qt.io/qt-6/licenses-used-in-qt.html) et de [Qt for Python](https://doc.qt.io/qtforpython-6/licenses.html)."
+[qt.licenses]
+"LGPL-3.0" = "LGPL-3.0-only.txt"
+"GPL-3.0" = "GPL-3.0-only.txt"
+
+[markdown]
+contribution_type = "asset"
+who_name = "[Python-Markdown](https://python-markdown.github.io/)"
+[markdown.description]
+en = "Renders formatted text in the app."
+ru = "Отображает форматированный текст в приложении."
+fr = "Affiche le texte mis en forme dans l’application."
+[markdown.licenses]
+"BSD-3-Clause" = "python-markdown.txt"
+
+[markdown_optional_components]
+contribution_type = "asset"
+who_name = "Pygments / Pillow"
+[markdown_optional_components.description]
+en = "The Windows build can bundle Pygments through Python-Markdown’s optional code-highlighting extension, and Pillow through Pygments’ image formatter."
+ru = "В сборку для Windows могут входить Pygments через необязательное расширение Python-Markdown для подсветки кода и Pillow через модуль Pygments для вывода в виде изображений."
+fr = "La version Windows peut inclure Pygments via l’extension facultative de coloration syntaxique de Python-Markdown, ainsi que Pillow via le générateur d’images de Pygments."
+[markdown_optional_components.licenses]
+"Pygments (BSD-2-Clause)" = "pygments.txt"
+"Pillow (MIT-CMU)" = "pillow.txt"
+
+[achievement_icon]
+contribution_type = "asset"
+who_name = "[Bootstrap Icons](https://icons.getbootstrap.com/)"
+[achievement_icon.description]
+en = "Default status icons for achievements without their own artwork."
+ru = "Стандартные иконки статусов для достижений без собственных изображений."
+fr = "Icônes de statut par défaut pour les succès sans illustration dédiée."
+[achievement_icon.licenses]
+MIT = "LICENSE-BOOTSTRAP-ICONS.txt"

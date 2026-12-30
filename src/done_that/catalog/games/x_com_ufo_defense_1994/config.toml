@@ -1,0 +1,7 @@
+name = "X-COM: UFO Defense"
+products = ["x_com_ufo_defense_steam"]
+year = "1994"
+
+[description]
+en = "Lead Earth's defense against an alien invasion. Build bases, research alien technology, and command squads in turn-based battles."
+ru = "Возглавьте оборону Земли от вторжения пришельцев. Стройте базы, исследуйте технологии противника и командуйте отрядами в пошаговых боях."

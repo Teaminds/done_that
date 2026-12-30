@@ -1,0 +1,17 @@
+game = "x_com_ufo_defense_1994"
+[name]
+en = '"X-COM: UFO defense (1994)" is done!'
+ru = '"X-COM: UFO defense (1994)" пройдена!'
+[description]
+en = "Complete the X-COM: UFO Defense campaign."
+ru = "Завершите кампанию X-COM: UFO Defense."
+[unlock_instructions]
+en = "Win the final mission at Cydonia. Select the folder containing `MISSDAT/MISSION2.dat` with the mission result and click Check."
+ru = "Победите в финальной миссии в Сидонии. Укажите папку, где лежит `MISSDAT/MISSION2.dat` с результатом этой миссии, и нажмите «Проверить»."
+
+[contributions.ufopedia_save_code]
+contribution_type = "source"
+who_name = "[UFOpaedia](https://www.ufopaedia.org)"
+[contributions.ufopedia_save_code.description]
+en = "UFOpaedia’s documentation of the original X-COM save format helped identify the fields that confirm victory in the final mission at Cydonia."
+ru = "Документация UFOpaedia по формату сохранений оригинальной X-COM помогла найти поля, по которым можно подтвердить победу в финальной миссии на Сидонии."

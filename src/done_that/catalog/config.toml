@@ -1,0 +1,58 @@
+[contributions.author]
+contribution_type = "project_contribution"
+who_name = "[Teaminds](https://github.com/Teaminds)"
+[contributions.author.description]
+en = "I made Done That because I thought old games deserved medals. That’s how I ended up digging through decades-old save files."
+ru = "Автор всей этой затеи. Я подумал, что за старые игры тоже полагаются медали. Так я и оказался по уши в сейвах тридцатилетней давности."
+
+[contributions.ai]
+contribution_type = "project_contribution"
+who_name = "AI"
+[contributions.ai.description]
+en = "AI was used extensively to write code and played a smaller role in other areas of the project. AI involvement code **24302**. [Details](https://github.com/Teaminds/)"
+ru = "ИИ активно использовался при написании кода и в меньшей степени в других областях проекта. Код вовлечения ИИ в разработку — **24302**. [Подробнее](https://github.com/Teaminds/)"
+fr = "L’IA a été largement utilisée pour écrire le code et a joué un rôle plus limité dans les autres domaines du projet. Code de participation de l’IA au développement **24302**. [En savoir plus](https://github.com/Teaminds/)"
+
+[contributions.pyinstaller]
+contribution_type = "asset"
+who_name = "[PyInstaller](https://pyinstaller.org/)"
+[contributions.pyinstaller.description]
+en = "Packages Done That and its dependencies as a standalone Windows app."
+ru = "Упаковывает Done That и его зависимости в автономное приложение для Windows."
+fr = "Regroupe Done That et ses dépendances dans une application Windows autonome."
+
+[contributions.setuptools]
+contribution_type = "asset"
+who_name = "[setuptools](https://setuptools.pypa.io/)"
+[contributions.setuptools.description]
+en = "Builds the Python package for Done That and supports editable installs during development."
+ru = "Собирает Python-пакет Done That и позволяет установить его в режиме разработки."
+fr = "Construit le paquet Python de Done That et permet de l’installer en mode éditable pour le développement."
+
+[contributions.pytest]
+contribution_type = "asset"
+who_name = "[pytest](https://docs.pytest.org/)"
+[contributions.pytest.description]
+en = "Runs automated tests. The optional [pytest-cov](https://pytest-cov.readthedocs.io/) plugin uses [Coverage.py](https://coverage.readthedocs.io/) to measure test coverage."
+ru = "Запускает автоматические тесты. Необязательный плагин [pytest-cov](https://pytest-cov.readthedocs.io/) использует [Coverage.py](https://coverage.readthedocs.io/) для измерения покрытия кода тестами."
+fr = "Exécute les tests automatisés. Le module facultatif [pytest-cov](https://pytest-cov.readthedocs.io/) utilise [Coverage.py](https://coverage.readthedocs.io/) pour mesurer la couverture des tests."
+
+[how_it_works_page.title]
+en = 'How it works'
+ru = 'Как это работает'
+
+[how_it_works_page.content]
+en = '''
+Done That tracks achievements for games without ones. Each achievement has its own check that reads your local save files and looks for a milestone, such as winning the final mission.
+
+To earn an achievement, you need a supported edition of the game and a save that meets the achievement’s requirements.
+
+Done That opens game saves in read-only mode and records earned achievements in your local profile.
+'''
+ru = '''
+Done That позволяет получать достижения в играх, где нет достижений. Для каждого достижения приложение проверяет локальные сохранения и ищет в них подтверждение нужного события, например победы в финальной миссии.
+
+Чтобы получить достижение, нужна поддерживаемая версия игры и сохранение, которое отвечает условиям достижения.
+
+Done That открывает сохранения только для чтения и записывает полученные достижения в локальный профиль.
+'''

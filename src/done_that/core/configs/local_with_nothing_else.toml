@@ -1,0 +1,18 @@
+[platforms]
+mode = "only"
+ids = ["local"]
+
+[games]
+mode = "none"
+
+[products]
+mode = "none"
+
+[achievements]
+mode = "none"
+
+[languages]
+mode = "none"
+
+[contributions]
+mode = "none"
