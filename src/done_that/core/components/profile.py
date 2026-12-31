@@ -1,9 +1,14 @@
 from uuid import UUID, uuid4
 
 
+THEME_OPTIONS = ("light", "dark")
+DEFAULT_THEME = "light"
+
+
 class Profile:
     uid: UUID
     language: str
+    theme: str
     catalog_view: str
     hidden_achievement_states: set[str]
 
@@ -12,6 +17,8 @@ class Profile:
         uid: str | UUID | None,
         language: str | None = None,
         catalog: dict | None = None,
+        *,
+        theme: str | None = None,
     ):
         if isinstance(uid, str):
             self.uid = UUID(uid)
@@ -20,10 +27,15 @@ class Profile:
         else:
             self.uid = uuid4()
 
-        if language != None:
+        if language is not None:
             self.language = language
         else:
             self.language = "en"
+        self.theme = (
+            theme
+            if isinstance(theme, str) and theme in THEME_OPTIONS
+            else DEFAULT_THEME
+        )
 
         if not isinstance(catalog, dict):
             catalog = {}
@@ -41,6 +53,7 @@ class Profile:
         result = {}
         result["uid"] = str(self.uid)
         result["language"] = str(self.language)
+        result["theme"] = self.theme
         result["catalog"] = {
             "view": self.catalog_view,
             "hidden_states": sorted(self.hidden_achievement_states),

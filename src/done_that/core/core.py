@@ -7,7 +7,7 @@ from .components.platform import Platform
 from .components.product import Product
 from .components.game import Game
 from .components.achievement import Achievement
-from .components.profile import Profile
+from .components.profile import THEME_OPTIONS, Profile
 from .components.utils import (
     config_includes_uid,
     load_toml,
@@ -143,6 +143,7 @@ class Core:
             profile_data.get("uid"),
             profile_data.get("language"),
             catalog=profile_data.get("catalog"),
+            theme=profile_data.get("theme"),
         )
 
         platform_names = get_uids_from_catalog_subfolder_names("platforms")
@@ -574,6 +575,20 @@ class Core:
             self.place_save_in()
         except OSError:
             self.profile.update_language(previous)
+            raise
+
+    def update_theme(self, theme: str) -> None:
+        if theme not in THEME_OPTIONS:
+            raise ValueError(f"Unknown theme: {theme}")
+        previous = self.profile.theme
+        if theme == previous:
+            return
+
+        self.profile.theme = theme
+        try:
+            self.place_save_in()
+        except OSError:
+            self.profile.theme = previous
             raise
 
     def update_catalog_preferences(self, view: str, hidden_states: set[str]) -> None:

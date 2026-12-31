@@ -7,6 +7,7 @@ from PySide6.QtCore import Qt, Signal
 from .achievement_display import achievement_pixmap, achievement_state
 from .modal import ModalScrollArea
 from .rich_text import make_credits_body, markdown_label
+from .style import section_heading
 
 if TYPE_CHECKING:
     from done_that.core.components.achievement import Achievement
@@ -36,14 +37,16 @@ class AchievementPage(ModalScrollArea):
         self.ui = ui
 
         layout = QW.QVBoxLayout(body)
-        layout.setSpacing(10)
+        layout.setContentsMargins(0, 0, 0, 2)
+        layout.setSpacing(20)
         layout.addLayout(self._make_overview())
-        self._add_save_controls(layout)
+        layout.addWidget(self._make_save_section())
 
         game = achievement.game
         if game.description is not None:
             game_description = QW.QVBoxLayout()
-            game_description.addWidget(QW.QLabel(ui.text("game_description")))
+            game_description.setSpacing(6)
+            game_description.addWidget(section_heading(ui.text("game_description")))
             game_description.addWidget(
                 markdown_label(game.description.get_localized_by_code(lang_code))
             )
@@ -57,8 +60,11 @@ class AchievementPage(ModalScrollArea):
         self.instructions = markdown_label(
             instructions.get_localized_by_code(lang_code) if instructions else ""
         )
-        layout.addWidget(self.spoiler_button, 0, Qt.AlignmentFlag.AlignLeft)
-        layout.addWidget(self.instructions)
+        spoiler = QW.QVBoxLayout()
+        spoiler.setSpacing(8)
+        spoiler.addWidget(self.spoiler_button, 0, Qt.AlignmentFlag.AlignLeft)
+        spoiler.addWidget(self.instructions)
+        layout.addLayout(spoiler)
         self.spoiler_button.setVisible(instructions is not None)
         self.toggle_instructions(False)
         self.spoiler_button.toggled.connect(self.toggle_instructions)
@@ -74,8 +80,13 @@ class AchievementPage(ModalScrollArea):
             credits.layout().setContentsMargins(0, 0, 0, 0)  # type: ignore
             layout.addWidget(credits)
         else:
-            layout.addWidget(QW.QLabel(credits_heading))
-            layout.addWidget(QW.QLabel(ui.text("no_credits")))
+            credits = QW.QVBoxLayout()
+            credits.setSpacing(6)
+            credits.addWidget(section_heading(credits_heading))
+            empty_credits = QW.QLabel(ui.text("no_credits"))
+            empty_credits.setProperty("textRole", "muted")
+            credits.addWidget(empty_credits)
+            layout.addLayout(credits)
         layout.addStretch()
 
         if game.save_folder is not None:
@@ -86,15 +97,13 @@ class AchievementPage(ModalScrollArea):
         achievement = self.achievement
         lang_code = self.lang_code
         overview = QW.QHBoxLayout()
+        overview.setSpacing(16)
         self.image = QW.QLabel()
         self.image.setFixedSize(72, 72)
-        self.image.setFrameShape(QW.QFrame.Shape.StyledPanel)
         self.image.setAlignment(Qt.AlignmentFlag.AlignCenter)
         overview.addWidget(self.image, 0, Qt.AlignmentFlag.AlignTop)
         summary = QW.QVBoxLayout()
-        summary.addWidget(
-            markdown_label(achievement.description.get_localized_by_code(lang_code))
-        )
+        summary.setSpacing(6)
         game = achievement.game
         game_label = QW.QLabel(
             self.ui.text(
@@ -103,21 +112,32 @@ class AchievementPage(ModalScrollArea):
                 year=str(game.year),
             )
         )
+        game_label.setProperty("textRole", "muted")
         game_label.setTextFormat(Qt.TextFormat.PlainText)
         game_label.setWordWrap(True)
         summary.addWidget(game_label)
+        summary.addWidget(
+            markdown_label(achievement.description.get_localized_by_code(lang_code))
+        )
         self.ownership_status = QW.QLabel()
+        self.ownership_status.setProperty("textRole", "muted")
         summary.addWidget(self.ownership_status)
         overview.addLayout(summary, 1)
         return overview
 
-    def _add_save_controls(self, layout: QW.QVBoxLayout):
-        folder_label = QW.QLabel(self.ui.text("save_folder"))
+    def _make_save_section(self) -> QW.QFrame:
+        section = QW.QFrame()
+        section.setObjectName("savePanel")
+        layout = QW.QVBoxLayout(section)
+        layout.setContentsMargins(16, 14, 16, 14)
+        layout.setSpacing(9)
+        folder_label = section_heading(self.ui.text("save_folder"))
         self.path_input = QW.QLineEdit()
         folder_label.setBuddy(self.path_input)
         browse_button = QW.QPushButton(self.ui.text("browse"))
         autofill_button = QW.QPushButton(self.ui.text("autofill"))
         path_row = QW.QHBoxLayout()
+        path_row.setSpacing(8)
         path_row.addWidget(self.path_input, 1)
         path_row.addWidget(browse_button)
         path_row.addWidget(autofill_button)
@@ -125,6 +145,7 @@ class AchievementPage(ModalScrollArea):
         layout.addLayout(path_row)
 
         self.feedback = QW.QLabel()
+        self.feedback.setProperty("textRole", "feedback")
         self.feedback.setWordWrap(True)
         self.feedback.setTextFormat(Qt.TextFormat.PlainText)
         self.feedback.hide()
@@ -132,22 +153,26 @@ class AchievementPage(ModalScrollArea):
 
         status_row = QW.QHBoxLayout()
         self.status = QW.QLabel()
+        self.status.setProperty("textRole", "section")
+        self.status.setWordWrap(True)
         check_button = QW.QPushButton(self.ui.text("check"))
-        status_row.addWidget(self.status)
+        check_button.setProperty("primary", True)
+        status_row.addWidget(self.status, 1)
         status_row.addWidget(check_button)
-        status_row.addStretch()
         layout.addLayout(status_row)
 
         self.path_input.editingFinished.connect(self.save_folder)
         browse_button.clicked.connect(self.browse_for_folder)
         autofill_button.clicked.connect(lambda: self.autofill(force=True))
         check_button.clicked.connect(self.check_achievement)
+        return section
 
     def make_products_section(self) -> QW.QWidget:
         section = QW.QWidget()
         layout = QW.QVBoxLayout(section)
         layout.setContentsMargins(0, 0, 0, 0)
-        layout.addWidget(QW.QLabel(self.ui.text("products")))
+        layout.setSpacing(8)
+        layout.addWidget(section_heading(self.ui.text("products")))
         self.product_checkboxes: dict["Product", QW.QCheckBox] = {}
         products = sorted(
             self.achievement.game.products, key=lambda product: product.uid
@@ -177,6 +202,7 @@ class AchievementPage(ModalScrollArea):
             layout.addLayout(row)
 
         self.ownership_feedback = QW.QLabel()
+        self.ownership_feedback.setProperty("textRole", "feedback")
         self.ownership_feedback.setWordWrap(True)
         self.ownership_feedback.hide()
         layout.addWidget(self.ownership_feedback)
