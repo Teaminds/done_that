@@ -1,10 +1,16 @@
+import re
 from html import escape
 from pathlib import Path
 from typing import TYPE_CHECKING, Callable, Iterable, Mapping
 
 from markdown import markdown
 from PySide6 import QtWidgets as QW
-from PySide6.QtCore import Qt
+from PySide6.QtCore import QEvent, Qt
+from PySide6.QtGui import QPalette
+
+from .style import section_heading
+
+LINK_TAG = re.compile(r"<a\s[^>]*\bhref\s*=", re.IGNORECASE)
 
 if TYPE_CHECKING:
     from done_that.core.components.contribution import Contribution
@@ -12,19 +18,34 @@ if TYPE_CHECKING:
     from .translations import UiTranslations
 
 
-def _rich_text_label(content: str, *, wrap: bool) -> QW.QLabel:
-    label = QW.QLabel(content)
-    label.setTextFormat(Qt.TextFormat.RichText)
-    label.setTextInteractionFlags(
-        Qt.TextInteractionFlag.LinksAccessibleByMouse
-        | Qt.TextInteractionFlag.LinksAccessibleByKeyboard
-    )
-    label.setWordWrap(wrap)
-    return label
+def color_links(content: str, palette: QPalette) -> str:
+    return f"<style>a {{ color: {palette.link().color().name()}; }}</style>{content}"
+
+
+class RichTextLabel(QW.QLabel):
+    def __init__(self, content: str, *, wrap: bool):
+        super().__init__()
+        self._html = content
+        self.setTextFormat(Qt.TextFormat.RichText)
+        if LINK_TAG.search(content):
+            self.setTextInteractionFlags(
+                Qt.TextInteractionFlag.LinksAccessibleByMouse
+                | Qt.TextInteractionFlag.LinksAccessibleByKeyboard
+            )
+        self.setWordWrap(wrap)
+        self._update_html()
+
+    def changeEvent(self, event):
+        super().changeEvent(event)
+        if event.type() == QEvent.Type.PaletteChange:
+            self._update_html()
+
+    def _update_html(self):
+        self.setText(color_links(self._html, self.palette()))
 
 
 def markdown_label(content: str, *, wrap: bool = True) -> QW.QLabel:
-    label = _rich_text_label(markdown(content), wrap=wrap)
+    label = RichTextLabel(markdown(content), wrap=wrap)
     label.setOpenExternalLinks(True)
     return label
 
@@ -42,7 +63,7 @@ def license_label(
     ]
     if prefix:
         links.insert(0, escape(prefix))
-    label = _rich_text_label(" · ".join(links), wrap=True)
+    label = RichTextLabel(" · ".join(links), wrap=True)
     label.linkActivated.connect(lambda index: open_license(*entries[int(index)]))
     return label
 
@@ -57,20 +78,23 @@ def make_credits_body(
 ) -> QW.QWidget:
     body = QW.QWidget()
     layout = QW.QGridLayout(body)
+    layout.setContentsMargins(0, 0, 0, 2)
     layout.setHorizontalSpacing(12)
-    layout.setVerticalSpacing(8)
+    layout.setVerticalSpacing(10)
     layout.setColumnStretch(2, 1)
 
     row = 0
     for title, entries in sections:
-        heading = QW.QLabel(title)
-        heading.setTextFormat(Qt.TextFormat.PlainText)
-        layout.addWidget(heading, row, 0, 1, 3)
+        if row:
+            layout.setRowMinimumHeight(row, 6)
+            row += 1
+        layout.addWidget(section_heading(title), row, 0, 1, 3)
         row += 1
         for contribution in entries:
             type_label = QW.QLabel(
                 ui.text(f"contribution_{contribution.contribution_type.value}")
             )
+            type_label.setProperty("textRole", "muted")
             type_label.setWordWrap(True)
             name = markdown_label(
                 contribution.who_name.get_localized_by_code(lang_code), wrap=False

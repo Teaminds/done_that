@@ -10,9 +10,9 @@ ru = 'Это я. Автор Done That. Я считаю, что каждая иг
 contribution_type = "project_contribution"
 who_name = "AI"
 [contributions.ai.description]
-en = "AI was used extensively to write code and played a smaller role in other areas of the project. AI involvement code **24302**. [Details](https://github.com/Teaminds/done_that/blob/HEAD/README.md#use-of-ai)"
-fr = "L’IA a été largement utilisée pour écrire le code et a joué un rôle plus limité dans les autres domaines du projet. Code de participation de l’IA au développement **24302**. [En savoir plus](https://github.com/Teaminds/done_that/blob/HEAD/README.md#use-of-ai)"
-ru = "ИИ активно использовался при написании кода и в меньшей степени в других областях проекта. Код вовлечения ИИ в разработку — **24302**. [Подробнее](https://github.com/Teaminds/done_that/blob/HEAD/README.md#use-of-ai)"
+en = "AI was used extensively to write code and played a smaller role in other areas of the project. AI involvement code **24303**. [Details](https://github.com/Teaminds/done_that/blob/HEAD/README.md#use-of-ai)"
+fr = "L’IA a été largement utilisée pour écrire le code et a joué un rôle plus limité dans les autres domaines du projet. Code de participation de l’IA au développement **24303**. [En savoir plus](https://github.com/Teaminds/done_that/blob/HEAD/README.md#use-of-ai)"
+ru = "ИИ активно использовался при написании кода и в меньшей степени в других областях проекта. Код вовлечения ИИ в разработку — **24303**. [Подробнее](https://github.com/Teaminds/done_that/blob/HEAD/README.md#use-of-ai)"
 
 [contributions.pyinstaller]
 contribution_type = "asset"

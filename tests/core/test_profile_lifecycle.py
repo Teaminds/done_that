@@ -24,10 +24,12 @@ def saved_core(synthetic_catalog_config, profile_path, work_dir):
 
 
 def test_profile_restores_state_on_restart(saved_core, synthetic_catalog_config):
+    saved_core.update_theme("dark")
     restored = Core(synthetic_catalog_config)
 
     assert restored.profile.uid == saved_core.profile.uid
     assert restored.profile.language == "fr"
+    assert restored.profile.theme == "dark"
     assert restored.profile.catalog_view == "list"
     assert restored.profile.hidden_achievement_states == {"not_owned", "achieved"}
     assert restored.products["sample_product"].check_ownership()
@@ -39,17 +41,19 @@ def test_profile_restores_state_on_restart(saved_core, synthetic_catalog_config)
         achievement.save_validation.evaluate_save_files.assert_not_called()
 
 
-def test_profile_without_catalog_preferences_loads_with_defaults(
+def test_profile_without_catalog_preferences_or_theme_loads_with_defaults(
     saved_core, synthetic_catalog_config, profile_path
 ):
     previous = json.loads(profile_path.read_text(encoding="utf-8"))
     del previous["profile"]["catalog"]
+    del previous["profile"]["theme"]
     profile_path.write_text(json.dumps(previous), encoding="utf-8")
 
     restored = Core(synthetic_catalog_config)
 
     assert restored.profile.uid == saved_core.profile.uid
     assert restored.profile.language == "fr"
+    assert restored.profile.theme == "light"
     assert restored.profile.catalog_view == "grid"
     assert restored.profile.hidden_achievement_states == set()
     assert restored.products["sample_product"].check_ownership()
@@ -178,12 +182,13 @@ def test_unreadable_profile_is_left_intact(
     assert profile_path.read_bytes() == previous
 
 
-@pytest.mark.parametrize("setting", ["language", "catalog", "ownership"])
+@pytest.mark.parametrize("setting", ["language", "theme", "catalog", "ownership"])
 def test_failed_profile_replace_rolls_back_settings_and_allows_retry(
     saved_core, synthetic_catalog_config, profile_path, setting
 ):
     updates = {
         "language": partial(saved_core.update_language, "ru"),
+        "theme": partial(saved_core.update_theme, "dark"),
         "catalog": partial(saved_core.update_catalog_preferences, "grid", set()),
         "ownership": partial(
             saved_core.set_local_product_ownership, "sample_product", False
@@ -209,6 +214,7 @@ def test_failed_profile_replace_rolls_back_settings_and_allows_retry(
     restored = Core(synthetic_catalog_config)
 
     assert restored.profile.language == ("ru" if setting == "language" else "fr")
+    assert restored.profile.theme == ("dark" if setting == "theme" else "light")
     assert restored.profile.catalog_view == ("grid" if setting == "catalog" else "list")
     assert restored.profile.hidden_achievement_states == (
         set() if setting == "catalog" else {"not_owned", "achieved"}

@@ -318,6 +318,9 @@ def test_earning_an_achievement_from_its_card_refreshes_the_main_window_catalog(
         achievement.game.uid, force=False
     )
 
+    assert page.hasFocus()
+    QTest.keyClick(page, Qt.Key.Key_Tab)
+    assert page.path_input.hasFocus()
     click_button(page, "check")
 
     core.game_set_save_folder.assert_called_once_with(achievement.game.uid, folder)

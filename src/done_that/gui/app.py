@@ -9,9 +9,11 @@ from done_that.app_info import APP_NAME
 
 from .achievement_page import AchievementPage
 from .catalog import CatalogWidget
+from .focus import KeyboardFocus
 from .info_pages import CreditsPage, HowItWorksPage, LicensePage, SettingsPage
 from .modal import ModalOverlay
 from .status_bar import StatusBar
+from .style import THEMES, apply_theme
 from .translations import UiTranslations
 
 if TYPE_CHECKING:
@@ -37,14 +39,23 @@ class MainWindow(QW.QWidget):
         self.lang_code = ui.language
         self._rebuild_pending = False
         self._recheck_thread: RecheckThread | None = None
+        self._keyboard_focus = KeyboardFocus(self)
         self.setWindowTitle(APP_NAME)
-        self.resize(800, 400)
+        self.setMinimumWidth(640)
+        self.resize(1024, 640)
+        font = self.font()
+        font.setPointSize(10)
+        self.setFont(font)
+        apply_theme(self, core.profile.theme)
 
         layers = QW.QStackedLayout(self)
         layers.setStackingMode(QW.QStackedLayout.StackingMode.StackAll)
 
-        self.content = QW.QWidget()
+        self.content = QW.QFrame()
+        self.content.setObjectName("mainContent")
         layout = QW.QVBoxLayout(self.content)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(0)
         layers.addWidget(self.content)
 
         self.modal = ModalOverlay(ui.text("close"))
@@ -52,18 +63,25 @@ class MainWindow(QW.QWidget):
         layers.addWidget(self.modal)
         self.modal.hide()
 
-        menu = QW.QHBoxLayout()
-        menu.addWidget(QW.QLabel(APP_NAME))
+        header = QW.QFrame()
+        header.setObjectName("mainHeader")
+        menu = QW.QHBoxLayout(header)
+        menu.setContentsMargins(28, 16, 28, 16)
+        menu.setSpacing(8)
+        app_name = QW.QLabel(APP_NAME)
+        app_name.setObjectName("appName")
+        menu.addWidget(app_name)
         menu.addStretch()
         self.recheck_button = QW.QPushButton(ui.text("recheck_all"))
+        self.recheck_button.setProperty("primary", True)
         self.recheck_button.setEnabled(bool(core.achievements))
         self.recheck_button.clicked.connect(self.recheck_all)
-        menu.addWidget(self.recheck_button)
-        layout.addLayout(menu)
+        layout.addWidget(header)
 
         self.menu_button_by_page: dict[QW.QWidget, QW.QPushButton] = {}
         settings = SettingsPage(core, ui)
         settings.language_changed.connect(self.request_rebuild)
+        settings.theme_changed.connect(self.apply_current_theme)
         settings.content_changed.connect(self.modal.fit_panel)
         lang_code = self.lang_code
         modal_entries = (
@@ -90,10 +108,15 @@ class MainWindow(QW.QWidget):
             )
             menu.addWidget(button)
             self.menu_button_by_page[page] = button
+        menu.addSpacing(8)
+        menu.addWidget(self.recheck_button)
 
         self.catalog = CatalogWidget(core, lang_code, ui)
         self.catalog.achievement_requested.connect(self.open_achievement)
-        layout.addWidget(self.catalog, 1)
+        body = QW.QVBoxLayout()
+        body.setContentsMargins(28, 24, 28, 24)
+        body.addWidget(self.catalog)
+        layout.addLayout(body, 1)
         layout.addWidget(StatusBar(str(core.profile.uid), ui))
 
     def recheck_all(self):
@@ -122,6 +145,11 @@ class MainWindow(QW.QWidget):
 
     def request_rebuild(self):
         self._rebuild_pending = True
+
+    def apply_current_theme(self):
+        name = self.core.profile.theme
+        apply_theme(self, name)
+        self.catalog.set_theme(THEMES[name])
 
     def open_modal(self, page: QW.QWidget, title: str):
         self.content.setEnabled(False)
@@ -158,6 +186,7 @@ class MainWindow(QW.QWidget):
 
 def run_gui(core: "Core", argv: list[str] | None = None) -> int:
     app = QW.QApplication(sys.argv if argv is None else argv)
+    app.setStyle("Fusion")
     qt_translator = QTranslator(app)
     qt_translations_dir = QLibraryInfo.path(QLibraryInfo.LibraryPath.TranslationsPath)
 

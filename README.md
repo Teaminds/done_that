@@ -3,6 +3,7 @@
 ## Table of contents
 
 - [What the project does](#what-the-project-does)
+- [Screenshots](#screenshots)
 - [The idea behind it](#the-idea-behind-it)
 - [Project principles](#project-principles)
 - [Use of AI](#use-of-ai)
@@ -29,6 +30,12 @@ they meet the game's completion criteria. If they do, the achievement is yours.
 
 See [Supported games](SUPPORTED_GAMES.md) for compatible editions and the save
 files each achievement needs.
+
+## Screenshots
+
+![Achievement catalog in dark mode, with earned achievements for Space Quest V and X-COM: UFO Defense](docs/screenshots/achievement-catalog.png)
+
+![Space Quest V achievement details, showing the save folder and earned status](docs/screenshots/achievement-details.png)
 
 ## The idea behind it
 
@@ -85,9 +92,9 @@ I used AI in parts of the project. Its role varied by area.
 | Code | (4) Collaborator | I wrote about 90% of the core by hand, with AI reviewing it at level 2 (Advisor). Later, AI wrote much of the supporting code, including tests, configuration, validation, and error handling. It also wrote substantial parts of the UI code, which I then edited. |
 | Text | (3) Assistant | I drafted the main project text. AI edited it, often extensively, and created supporting material such as translations and other text about the project. |
 | Audio | (0) No AI | The app has no audio. |
-| Graphics | (2) Advisor | AI offered advice and answered questions. The project uses no AI-generated images. |
+| Graphics | (3) Assistant | AI helped with the GUI’s visual design and code. The project uses no AI-generated images. |
 
-**AI Usage Code** `24302`
+**AI Usage Code** `24303`
 
 ## Roadmap
 
@@ -226,9 +233,9 @@ version and author.
 .\.venv\Scripts\python.exe .\build_windows.py
 ```
 
-- `build/release/DoneThat-0.1.0.exe` contains the full catalog.
-- `build/release/DoneThat-no-dclimplode-0.1.0.exe` excludes the Space Quest V achievement.
-- `build/release/DoneThat-debug-0.1.0/DoneThat-debug-0.1.0.exe` contains the full
+- `build/release/DoneThat-0.2.0.exe` contains the full catalog.
+- `build/release/DoneThat-no-dclimplode-0.2.0.exe` excludes the Space Quest V achievement.
+- `build/release/DoneThat-debug-0.2.0/DoneThat-debug-0.2.0.exe` contains the full
   catalog and opens with a console. Keep the executable with the rest of its folder.
 
 For individual builds, run PyInstaller with `DoneThat.spec` and a fresh output
@@ -239,10 +246,10 @@ catalog loads.
 
 ```powershell
 .\.venv\Scripts\python.exe -m PyInstaller --distpath .\build\manual .\DoneThat.spec -- --config all --debug
-.\build\manual\DoneThat-debug-0.1.0\DoneThat-debug-0.1.0.exe
+.\build\manual\DoneThat-debug-0.2.0\DoneThat-debug-0.2.0.exe
 ```
 
-Build the single-file app and copy `build/manual/DoneThat-0.1.0.exe` to the test VM.
+Build the single-file app and copy `build/manual/DoneThat-0.2.0.exe` to the test VM.
 
 ```powershell
 .\.venv\Scripts\python.exe -m PyInstaller --distpath .\build\manual .\DoneThat.spec -- --config all
@@ -251,7 +258,7 @@ Build the single-file app and copy `build/manual/DoneThat-0.1.0.exe` to the test
 Each executable starts with the configuration selected at build time. For a
 build without `dclimplode`, install `.[build]` and pass `--config no-dclimplode`
 after the `--` separator. The single-file output is
-`build/manual/DoneThat-no-dclimplode-0.1.0.exe` for the manual command above.
+`build/manual/DoneThat-no-dclimplode-0.2.0.exe` for the manual command above.
 
 ## License
 
