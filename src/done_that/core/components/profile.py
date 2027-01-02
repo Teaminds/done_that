@@ -1,6 +1,5 @@
 from uuid import UUID, uuid4
 
-
 THEME_OPTIONS = ("light", "dark")
 DEFAULT_THEME = "light"
 

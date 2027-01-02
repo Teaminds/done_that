@@ -5,7 +5,6 @@ from PySide6 import QtGui as QG
 from PySide6 import QtWidgets as QW
 from PySide6.QtCore import Qt
 
-
 CONTROLS = (Path(__file__).resolve().parent / "assets" / "controls").as_posix()
 
 

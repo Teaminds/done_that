@@ -15,7 +15,7 @@ class Game:
     name: LocalizedText
     year: str
     description: LocalizedText | None
-    save_folder: Path | None = None
+    save_folder_text: str = "None"
 
     def __init__(
         self,
@@ -43,8 +43,10 @@ class Game:
         return result
 
     def _find_save_folder(self) -> Path | None:
-        save_folder_candidates = self._generate_save_folder_candidates()
-        for candidate in save_folder_candidates:
+        save_folder_candidates = list(self._generate_save_folder_candidates())
+        if self.save_folder is not None:
+            save_folder_candidates.insert(0, str(self.save_folder))
+        for candidate in dict.fromkeys(save_folder_candidates):
             try:
                 folder = Path(expanduser(expandvars(candidate)))
 
@@ -64,9 +66,17 @@ class Game:
 
         return None
 
+    @property
+    def save_folder(self) -> Path | None:
+        if self.save_folder_text in ("", "None"):
+            return None
+        return Path(self.save_folder_text)
+
+    @save_folder.setter
+    def save_folder(self, folder: Path | None) -> None:
+        self.save_folder_text = str(folder)
+
     def set_save_folder(self, folder: Path) -> bool:
-        if not self.check_save_folder(folder):
-            return False
         self.save_folder = folder
         return True
 
@@ -74,22 +84,13 @@ class Game:
         self.save_folder = None
 
     def autofill_save_folder(self, *, force: bool = False) -> Path | None:
-        """Return None when the search fails.
-
-        A forced search preserves the saved path if no folder is found.
-        """
-        if (
-            not force
-            and self.save_folder is not None
-            and self.check_save_folder(self.save_folder)
-        ):
-            return self.save_folder
+        folder = self.save_folder
+        if folder is not None and not force:
+            return folder
 
         found_folder = self._find_save_folder()
-        if force and found_folder is None:
-            return None
-
-        self.save_folder = found_folder
+        if found_folder is not None:
+            self.save_folder = found_folder
         return found_folder
 
     def check_save_folder(self, folder: Path) -> bool:

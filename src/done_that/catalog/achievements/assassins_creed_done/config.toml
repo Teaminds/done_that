@@ -1,0 +1,24 @@
+game = "assassins_creed"
+
+[name]
+en = "\"Assassin's Creed (2007)\" is done!"
+fr = "« Assassin's Creed (2007) » est terminé !"
+ru = "\"Assassin's Creed (2007)\" пройдена!"
+
+[description]
+en = "Complete the Assassin's Creed campaign."
+fr = "Terminez la campagne d’Assassin's Creed."
+ru = "Завершите кампанию Assassin's Creed."
+
+[unlock_instructions]
+en = "Win the final fight and watch the credits to the end. Select the game's `Saved Games` folder and click Check. Any save in that folder that confirms completion will unlock the achievement."
+fr = "Remportez le combat final et regardez le générique jusqu’au bout. Sélectionnez le dossier `Saved Games` du jeu, puis cliquez sur « Vérifier ». Le succès se débloque si au moins une sauvegarde de ce dossier confirme que le jeu est terminé."
+ru = "Победите в финальном бою и досмотрите титры до конца. Укажите общую папку сохранений `Saved Games` и нажмите «Проверить». Для получения достижения достаточно, чтобы хотя бы одно сохранение в этой папке подтверждало прохождение."
+
+[contributions.johns_save_editor]
+contribution_type = "source"
+who_name = "John’s Save Editor"
+[contributions.johns_save_editor.description]
+en = "Comparing the editor’s RAW output with PC saves helped identify the experimental markers for the final fight and credits. [Assassin’s Creed Save Editor](https://johnssaveeditors.com/games/assassins-creed/)"
+fr = "La comparaison de la vue RAW de l’éditeur avec les sauvegardes PC a permis d’identifier expérimentalement les marqueurs du combat final et du générique. [Éditeur de sauvegardes](https://johnssaveeditors.com/games/assassins-creed/)"
+ru = "Сопоставление представления RAW из редактора с сохранениями ПК-версии помогло экспериментально определить признаки завершения финального боя и титров. [Редактор сохранений](https://johnssaveeditors.com/games/assassins-creed/)"

@@ -1,0 +1,52 @@
+game = "rogue"
+
+[name]
+en = '"Rogue (1980)" is done!'
+fr = '"Rogue (1980)" est terminé !'
+ru = '"Rogue (1980)" пройдена!'
+
+[description]
+en = "Retrieve the Amulet of Yendor on dungeon level 26 and return to the surface alive."
+fr = "Récupérez l’amulette de Yendor au 26ᵉ niveau du donjon et remontez à la surface en vie."
+ru = "Добудьте Амулет Йендора на 26-м уровне подземелья и вернитесь на поверхность живым."
+
+[unlock_instructions]
+en = '''
+After escaping with the amulet, open the high-score table and let the game create the score file if prompted. In Done That, select the folder containing `ROGUE.SCR` or the Rogue installation folder, then click **Check**.
+
+The table keeps the ten highest scores. New scores can eventually displace your winning entry.
+'''
+fr = '''
+De retour à la surface avec l’amulette, ouvrez le tableau des scores et acceptez la création du fichier des scores si le jeu vous le propose. Dans Done That, sélectionnez le dossier contenant `ROGUE.SCR` ou le dossier d’installation de Rogue, puis cliquez sur **Vérifier**.
+
+Le tableau conserve les dix meilleurs scores. De nouveaux scores peuvent finir par en chasser celui de votre victoire.
+'''
+ru = '''
+После возвращения на поверхность с амулетом откройте таблицу рекордов. Если игра предложит создать файл рекордов, согласитесь. В Done That выберите папку с `ROGUE.SCR` или корневую папку игры и нажмите **Проверить**.
+
+В таблице хранятся десять лучших результатов. Со временем новые рекорды могут вытеснить победную запись.
+'''
+
+[contributions.roguepc]
+contribution_type = "source"
+who_name = "RoguePC / MestreLion"
+[contributions.roguepc.description]
+en = "The related DOS port documents the score fields and associates outcome code 2 with a total victory. [Source file](https://github.com/MestreLion/roguepc/blob/main/src/rip.c)"
+fr = "Le code de ce portage apparenté documente les champs du tableau des scores et associe le code 2 à une victoire complète. [Fichier source](https://github.com/MestreLion/roguepc/blob/main/src/rip.c)"
+ru = "В исходниках родственного DOS-порта описаны поля таблицы рекордов, а код исхода 2 соответствует полной победе. [Исходный файл](https://github.com/MestreLion/roguepc/blob/main/src/rip.c)"
+
+[contributions.epyx_manual]
+contribution_type = "source"
+who_name = "Epyx Rogue DOS Manual"
+[contributions.epyx_manual.description]
+en = "The DOS manual explains the objective and identifies `ROGUE.SCR` as the default high-score file. [Manual](https://britzl.github.io/roguearchive/files/misc/EpyxRogueDOSManual/manual.htm)"
+fr = "Le manuel DOS décrit l’objectif du jeu et indique que `ROGUE.SCR` est le fichier de scores par défaut. [Manuel](https://britzl.github.io/roguearchive/files/misc/EpyxRogueDOSManual/manual.htm)"
+ru = "Руководство для DOS описывает цель игры и указывает `ROGUE.SCR` как стандартный файл рекордов. [Руководство](https://britzl.github.io/roguearchive/files/misc/EpyxRogueDOSManual/manual.htm)"
+
+[contributions.steam]
+contribution_type = "source"
+who_name = "Steam Rogue"
+[contributions.steam.description]
+en = "The store page identifies the supported Steam edition as Epyx Rogue 1.49 for MS-DOS. [Store page](https://store.steampowered.com/app/1443430/Rogue/)"
+fr = "La page Steam identifie l’édition prise en charge comme Epyx Rogue 1.49 pour MS-DOS. [Page du jeu](https://store.steampowered.com/app/1443430/Rogue/)"
+ru = "На странице Steam указано, что поддерживаемое издание — Epyx Rogue 1.49 для MS-DOS. [Страница игры](https://store.steampowered.com/app/1443430/Rogue/)"

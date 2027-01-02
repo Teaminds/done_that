@@ -33,9 +33,13 @@ files each achievement needs.
 
 ## Screenshots
 
-![Achievement catalog in dark mode, with earned achievements for Space Quest V and X-COM: UFO Defense](docs/screenshots/achievement-catalog.png)
+![Achievement catalog in light mode, showing five games and all three achievement states](docs/screenshots/achievement-catalog.png)
 
-![Space Quest V achievement details, showing the save folder and earned status](docs/screenshots/achievement-details.png)
+![Achievement catalog in dark mode](docs/screenshots/achievement-catalog-dark.png)
+
+![Space Quest V achievement details, showing the save folder, earned status and credits](docs/screenshots/achievement-details.png)
+
+![Project credits, AI involvement and third-party licenses](docs/screenshots/credits.png)
 
 ## The idea behind it
 
@@ -89,7 +93,7 @@ I used AI in parts of the project. Its role varied by area.
 | Area | Role | How I used AI |
 | --- | --- | --- |
 | Idea | (2) Advisor | I talked through the idea, features, which games to support, and what was feasible. Who else was I going to talk to? =) |
-| Code | (4) Collaborator | I wrote about 90% of the core by hand, with AI reviewing it at level 2 (Advisor). Later, AI wrote much of the supporting code, including tests, configuration, validation, and error handling. It also wrote substantial parts of the UI code, which I then edited. |
+| Code | (4) Collaborator | I wrote about 90% of the core by hand, with AI reviewing it at level 2 (Advisor). Later, AI wrote much of the supporting code, including tests, configuration, validation, and error handling, as well as substantial parts of the UI, which I then edited. Some game-specific save validators were written entirely by AI at level 5 (Freelancer). |
 | Text | (3) Assistant | I drafted the main project text. AI edited it, often extensively, and created supporting material such as translations and other text about the project. |
 | Audio | (0) No AI | The app has no audio. |
 | Graphics | (3) Assistant | AI helped with the GUI’s visual design and code. The project uses no AI-generated images. |
@@ -104,15 +108,17 @@ These four tracks can progress in parallel.
    achievement will require buying the corresponding game on Steam.
 2. **Add completion achievements for more games.**
 
-   - X-COM: Terror from the Deep
+   - ~~Space Quest V~~ **Done!**
+   - ~~X-COM: UFO Defense~~ **Done!**
+   - ~~X-COM: Terror from the Deep~~ **Done!**
    - X-COM: Apocalypse
    - Star Wars Jedi Knight: Jedi Academy
    - Heroes of Might and Magic
    - Heroes of Might and Magic II
    - GTA 2
-   - Assassin's Creed
+   - ~~Assassin's Creed~~ **Done!**
    - Metal Fatigue
-   - Rogue
+   - ~~Rogue~~ **Done!**
    - Commander Keen
    - Silver
    - Wolfenstein 3D
@@ -163,12 +169,19 @@ py -m venv .venv
 
 #### Run the tests
 
-Run the full suite with `pytest`, or select the core or GUI suite by path. The
-core tests use temporary profiles and test validators. The GUI tests run Qt
-offscreen.
+Tests are organized into three suites:
+
+- `tests/catalog/`: game-specific integrations, save-file validators, and save-folder detection.
+- `tests/core/`: catalog loading, profile persistence and migration, ownership, and achievement logic.
+- `tests/gui/`: interface behavior, navigation, and settings, using Qt in offscreen mode.
+
+Catalog and core tests that use the application profile run with temporary
+profiles rather than the user's real profile. Run the full suite or select
+a suite by path:
 
 ```powershell
 .\.venv\Scripts\python.exe -m pytest
+.\.venv\Scripts\python.exe -m pytest tests/catalog
 .\.venv\Scripts\python.exe -m pytest tests/core
 .\.venv\Scripts\python.exe -m pytest tests/gui
 ```
@@ -199,7 +212,12 @@ Catalog configurations live in `src/done_that/core/configs/`. Each section uses
 `mode = "all"`, `"none"`, `"only"`, or `"except"`. The `only` and `except` modes
 take an `ids` list.
 
-The app stores the Windows profile at `%LOCALAPPDATA%\DoneThat\profile.json`.
+The app stores its save data at `%LOCALAPPDATA%\DoneThat\save.json`.
+On first launch, if this file is absent, Done That reads the old
+`profile.json`, migrates its data if required, and writes `save.json`.
+The old file remains unchanged. Earlier versions use `profile.json` and
+cannot overwrite the new save; progress made in an older version after
+migration is not synchronized automatically.
 
 #### Building `dclimplode` locally
 
@@ -233,10 +251,12 @@ version and author.
 .\.venv\Scripts\python.exe .\build_windows.py
 ```
 
-- `build/release/DoneThat-0.2.0.exe` contains the full catalog.
-- `build/release/DoneThat-no-dclimplode-0.2.0.exe` excludes the Space Quest V achievement.
-- `build/release/DoneThat-debug-0.2.0/DoneThat-debug-0.2.0.exe` contains the full
+- `build/release/DoneThat-0.3.0.exe` contains the full catalog.
+- `build/release/DoneThat-no-dclimplode-0.3.0.exe` excludes the Space Quest V achievement.
+- `build/release/DoneThat-debug-0.3.0/DoneThat-debug-0.3.0.exe` contains the full
   catalog and opens with a console. Keep the executable with the rest of its folder.
+  Its separate save is stored in `_internal/done_that/profile/save.json` inside
+  the debug build, not in the normal application data folder.
 
 For individual builds, run PyInstaller with `DoneThat.spec` and a fresh output
 directory.
@@ -246,10 +266,10 @@ catalog loads.
 
 ```powershell
 .\.venv\Scripts\python.exe -m PyInstaller --distpath .\build\manual .\DoneThat.spec -- --config all --debug
-.\build\manual\DoneThat-debug-0.2.0\DoneThat-debug-0.2.0.exe
+.\build\manual\DoneThat-debug-0.3.0\DoneThat-debug-0.3.0.exe
 ```
 
-Build the single-file app and copy `build/manual/DoneThat-0.2.0.exe` to the test VM.
+Build the single-file app and copy `build/manual/DoneThat-0.3.0.exe` to the test VM.
 
 ```powershell
 .\.venv\Scripts\python.exe -m PyInstaller --distpath .\build\manual .\DoneThat.spec -- --config all
@@ -258,7 +278,7 @@ Build the single-file app and copy `build/manual/DoneThat-0.2.0.exe` to the test
 Each executable starts with the configuration selected at build time. For a
 build without `dclimplode`, install `.[build]` and pass `--config no-dclimplode`
 after the `--` separator. The single-file output is
-`build/manual/DoneThat-no-dclimplode-0.2.0.exe` for the manual command above.
+`build/manual/DoneThat-no-dclimplode-0.3.0.exe` for the manual command above.
 
 ## License
 

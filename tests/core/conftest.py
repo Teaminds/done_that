@@ -26,13 +26,6 @@ def make_passing_validator():
 
 
 @pytest.fixture
-def profile_path(monkeypatch, work_dir):
-    path = work_dir / "profile.json"
-    monkeypatch.setattr(core_module, "PROFILE_PATH", path)
-    return path
-
-
-@pytest.fixture
 def core(profile_path):
     config = core_module.load_toml(
         core_module.CONFIGS_DIR / "local_with_nothing_else.toml"

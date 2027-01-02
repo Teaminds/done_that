@@ -1,0 +1,34 @@
+game = "x_com_terror_from_the_deep_1995"
+
+[name]
+en = '"X-COM: Terror from the Deep (1995)" is done!'
+fr = '« X-COM: Terror from the Deep (1995) » est terminé !'
+ru = '"X-COM: Terror from the Deep (1995)" пройдена!'
+
+[description]
+en = "Complete the X-COM: Terror from the Deep campaign."
+fr = "Terminez la campagne de X-COM: Terror from the Deep."
+ru = "Завершите кампанию X-COM: Terror from the Deep."
+
+[unlock_instructions]
+en = "Win the third stage of T’Leth. After the victory cinematic, select the `TFD` folder or its parent and click Check before starting another battle or a new campaign."
+fr = "Remportez la troisième étape de T’Leth. Après la cinématique de victoire, sélectionnez le dossier `TFD` ou son dossier parent et cliquez sur Vérifier avant de lancer un autre combat ou une nouvelle campagne."
+ru = "Победите на третьем этапе Т’Лета. После победного ролика выберите папку `TFD` или её родительскую папку и нажмите «Проверить», прежде чем начать новый бой или кампанию."
+
+[contributions.ufopaedia]
+contribution_type = "source"
+who_name = "[UFOpaedia](https://www.ufopaedia.org/)"
+
+[contributions.ufopaedia.description]
+en = "Documented the [mission result format](https://www.ufopaedia.org/MISSION2.DAT), the [save folder structure](https://www.ufopaedia.org/Saved_Game_Files), and [the three stages of the final mission](https://www.ufopaedia.org/T%27leth)."
+fr = "A documenté le [format du résultat de mission](https://www.ufopaedia.org/MISSION2.DAT), la [structure des dossiers de sauvegarde](https://www.ufopaedia.org/Saved_Game_Files) et [les trois étapes de la mission finale](https://www.ufopaedia.org/T%27leth)."
+ru = "Описала [формат файла с результатом миссии](https://www.ufopaedia.org/MISSION2.DAT), [структуру папок сохранений](https://www.ufopaedia.org/Saved_Game_Files) и [три этапа финальной миссии](https://www.ufopaedia.org/T%27leth)."
+
+[contributions.strategycore]
+contribution_type = "source"
+who_name = "[StrategyCore](https://www.strategycore.co.uk/)"
+
+[contributions.strategycore.description]
+en = "A shared late-campaign save from the [Aquatoid Sushi and Lobsterburger](https://www.strategycore.co.uk/forums/topic/8698-aquatoid-sushi-and-lobsterburger/page/4/) community playthrough made it possible to reach T’Leth and verify the victory marker on a real completed game. Thanks to that save, I was able to add the achievement in just a couple of days."
+fr = "Une sauvegarde de fin de campagne partagée lors de la partie collective [Aquatoid Sushi and Lobsterburger](https://www.strategycore.co.uk/forums/topic/8698-aquatoid-sushi-and-lobsterburger/page/4/) a permis d’atteindre T’Leth et de vérifier le marqueur de victoire après avoir réellement terminé le jeu. Grâce à cette sauvegarde, j’ai pu ajouter le succès en seulement deux jours."
+ru = "Сохранение позднего этапа кампании из совместного прохождения [Aquatoid Sushi and Lobsterburger](https://www.strategycore.co.uk/forums/topic/8698-aquatoid-sushi-and-lobsterburger/page/4/) помогло добраться до Т’Лета и подтвердить признак победы на реально пройденной игре. Благодаря этому сохранению я смог добавить достижение всего за пару дней."

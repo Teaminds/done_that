@@ -226,9 +226,7 @@ def test_catalog_requests_the_selected_uid_with_identical_localized_titles(
 
     if activation == "mouse":
         position = view.visualItemRect(selected).center()
-        QTest.mouseClick(
-            view.viewport(), Qt.MouseButton.LeftButton, pos=position
-        )
+        QTest.mouseClick(view.viewport(), Qt.MouseButton.LeftButton, pos=position)
     else:
         view.setCurrentItem(selected)
         view.setFocus()

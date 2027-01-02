@@ -1,0 +1,8 @@
+name = "Assassin's Creed"
+products = ["assassins_creed_steam"]
+year = "2007"
+
+[description]
+en = "Follow Altaïr as he hunts his targets across the Holy Land during the Third Crusade."
+fr = "Suivez Altaïr à la poursuite de ses cibles en Terre sainte pendant la troisième croisade."
+ru = "Играйте за Альтаира и выследите его цели в Святой земле во время Третьего крестового похода."

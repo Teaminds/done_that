@@ -8,7 +8,6 @@ from tempfile import mkdtemp
 
 from packaging.version import Version
 
-
 ROOT = Path(__file__).resolve().parent
 SPEC = ROOT / "DoneThat.spec"
 BUILD_DIR = ROOT / "build"
@@ -108,6 +107,18 @@ def main() -> None:
     check_build_path(RELEASE_DIR)
     with (ROOT / "pyproject.toml").open("rb") as file:
         version = Version(tomllib.load(file)["project"]["version"])
+    print("Refreshing installed project metadata", flush=True)
+    try:
+        subprocess.run(
+            [sys.executable, "-m", "pip", "install", "-e", ".", "--no-deps"],
+            cwd=ROOT,
+            check=True,
+        )
+    except subprocess.CalledProcessError as error:
+        raise SystemExit(
+            f"Could not refresh project metadata (exit code {error.returncode})."
+        ) from None
+
     BUILD_DIR.mkdir(exist_ok=True)
     staging = Path(mkdtemp(prefix="release-", dir=BUILD_DIR))
     try:
@@ -125,7 +136,10 @@ def main() -> None:
     try:
         shutil.rmtree(staging, onerror=retry_read_only_removal)
     except OSError as error:
-        print(f"Could not remove temporary build folder {staging}: {error}", file=sys.stderr)
+        print(
+            f"Could not remove temporary build folder {staging}: {error}",
+            file=sys.stderr,
+        )
 
 
 if __name__ == "__main__":

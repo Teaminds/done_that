@@ -40,20 +40,28 @@ ru = "Запускает автоматические тесты. Необяза
 
 [how_it_works_page.title]
 en = 'How it works'
+fr = 'Comment ça marche'
 ru = 'Как это работает'
 
 [how_it_works_page.content]
 en = '''
-Done That tracks achievements for games without ones. Each achievement has its own check that reads your local save files and looks for a milestone, such as winning the final mission.
+Done That tracks achievements for games that do not have their own. Each achievement has its own check that reads your local save files and looks for a milestone, such as winning the final mission.
 
-To earn an achievement, you need a supported edition of the game and a save that meets the achievement’s requirements.
+To earn an achievement, you need a supported edition of the game and a save that meets the achievement’s requirements. If you select a save folder manually, mark the edition as owned before checking.
 
 Done That opens game saves in read-only mode and records earned achievements in your local profile.
+'''
+fr = '''
+Done That permet d’obtenir des succès dans les jeux qui n’en proposent pas. Pour chaque succès, l’application lit vos sauvegardes locales et recherche la confirmation d’une étape importante, par exemple la victoire lors de la mission finale.
+
+Pour obtenir un succès, vous devez disposer d’une édition prise en charge du jeu et d’une sauvegarde répondant aux conditions du succès. Si vous sélectionnez manuellement un dossier de sauvegarde, indiquez que vous possédez l’édition avant de lancer la vérification.
+
+Done That ouvre les sauvegardes des jeux en lecture seule et enregistre les succès obtenus dans votre profil local.
 '''
 ru = '''
 Done That позволяет получать достижения в играх, где нет достижений. Для каждого достижения приложение проверяет локальные сохранения и ищет в них подтверждение нужного события, например победы в финальной миссии.
 
-Чтобы получить достижение, нужна поддерживаемая версия игры и сохранение, которое отвечает условиям достижения.
+Чтобы получить достижение, нужна поддерживаемая версия игры и сохранение, которое отвечает условиям достижения. Если вы указали папку сохранений вручную, отметьте наличие издания перед проверкой.
 
 Done That открывает сохранения только для чтения и записывает полученные достижения в локальный профиль.
 '''

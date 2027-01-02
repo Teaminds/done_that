@@ -18,11 +18,12 @@ def main() -> int:
         default=default_config,
         help=f"catalog configuration to load (default: {default_config})",
     )
+    parser.add_argument("--debug", action="store_true", help="use debug profile")
     args, qt_args = parser.parse_known_args()
     config_path = CONFIGS_DIR / f"{args.config}.toml"
     try:
         config = load_toml(config_path)
-        core = Core(config, config_path=config_path)
+        core = Core(config, config_path=config_path, debug=args.debug)
         return run_gui(core, [sys.argv[0], *qt_args])
     except ConfigError as error:
         print(f"Configuration error\n{error}", file=sys.stderr)

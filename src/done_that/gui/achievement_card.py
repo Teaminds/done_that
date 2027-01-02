@@ -4,7 +4,6 @@ from PySide6.QtCore import QPointF, QRect, QSize, Qt
 
 from .style import Theme
 
-
 CARD_SIZE = QSize(224, 152)
 STATUS_ROLE = Qt.ItemDataRole.UserRole + 1
 

@@ -52,38 +52,32 @@ def test_catalog_keeps_a_game_with_a_product_and_skips_orphaned_records(
 ):
     game_config = synthetic_catalog / "games/sample_game/config.toml"
     game_config.write_text(
-        dedent(
-            """
+        dedent("""
             name = "Sample game"
             products = ["missing_edition", "sample_product"]
             year = "2000"
-            """
-        ),
+            """),
         encoding="utf-8",
     )
     orphan_game = synthetic_catalog / "games/orphan_game"
     orphan_game.mkdir()
     (orphan_game / "config.toml").write_text(
-        dedent(
-            """
+        dedent("""
             name = "Orphan game"
             products = ["missing_edition"]
             year = "2001"
-            """
-        ),
+            """),
         encoding="utf-8",
     )
     orphan_achievement = synthetic_catalog / "achievements/orphan_achievement"
     orphan_achievement.mkdir()
     (orphan_achievement / "save_validation.py").touch()
     (orphan_achievement / "config.toml").write_text(
-        dedent(
-            """
+        dedent("""
             game = "orphan_game"
             name = "Orphan achievement"
             description = "Sample achievement"
-            """
-        ),
+            """),
         encoding="utf-8",
     )
 
@@ -165,8 +159,7 @@ def test_catalog_filters_translations_and_preserves_the_english_fallback(
     synthetic_catalog, synthetic_catalog_config
 ):
     (synthetic_catalog / "config.toml").write_text(
-        dedent(
-            """
+        dedent("""
             [how_it_works_page.title]
             en = "Help"
             fr = "Aide"
@@ -176,14 +169,12 @@ def test_catalog_filters_translations_and_preserves_the_english_fallback(
             en = "Pick a save"
             fr = "Choisir une sauvegarde"
             ru = "Help text in Russian"
-            """
-        ),
+            """),
         encoding="utf-8",
     )
     achievement_dir = synthetic_catalog / "achievements/sample_achievement"
     (achievement_dir / "config.toml").write_text(
-        dedent(
-            """
+        dedent("""
             game = "sample_game"
             description = "Sample achievement"
 
@@ -199,8 +190,7 @@ def test_catalog_filters_translations_and_preserves_the_english_fallback(
 
             [images]
             achieved = "images/earned.png"
-            """
-        ),
+            """),
         encoding="utf-8",
     )
 
@@ -228,8 +218,7 @@ def test_catalog_filters_translations_and_preserves_the_english_fallback(
 def test_catalog_applies_contribution_filter_to_project_and_achievement(
     synthetic_catalog, synthetic_catalog_config, mode, kept
 ):
-    credits = dedent(
-        """
+    credits = dedent("""
         [contributions.manual]
         contribution_type = "source"
         who_name = "Sample manual"
@@ -240,8 +229,7 @@ def test_catalog_applies_contribution_filter_to_project_and_achievement(
         who_name = "Sample artist"
         description = "Artwork"
         licenses = { License = "sample.txt" }
-        """
-    )
+        """)
     (synthetic_catalog / "config.toml").write_text(credits, encoding="utf-8")
     achievement_dir = synthetic_catalog / "achievements/sample_achievement"
     achievement_config = achievement_dir / "config.toml"
@@ -274,15 +262,13 @@ def test_component_credits_use_their_own_license_directories(
         directory = synthetic_catalog.with_name(component)
         directory.mkdir()
         (directory / "contributions.toml").write_text(
-            dedent(
-                f"""
+            dedent(f"""
                 [{component}_asset]
                 contribution_type = "asset"
                 who_name = "Sample asset"
                 description = "Sample description"
                 licenses = {{ MIT = "sample.txt" }}
-                """
-            ),
+                """),
             encoding="utf-8",
         )
 
@@ -381,7 +367,9 @@ def test_malformed_toml_reports_the_source_file(
     assert not profile_path.exists()
 
 
-def test_cli_reports_the_selected_config_and_filter_errors(monkeypatch, capsys, work_dir):
+def test_cli_reports_the_selected_config_and_filter_errors(
+    monkeypatch, capsys, work_dir
+):
     config_path = work_dir / "broken.toml"
     config_path.write_text(
         '[achievements]\nmode = "all"\nids = ["sample_achievement"]\n',
@@ -404,7 +392,7 @@ def test_cli_reports_the_selected_config_and_filter_errors(monkeypatch, capsys, 
 
 def test_cli_reports_syntax_error_with_file_and_line(monkeypatch, capsys, work_dir):
     config_path = work_dir / "all.toml"
-    config_path.write_text('[achievements]\nmode = @\n', encoding="utf-8")
+    config_path.write_text("[achievements]\nmode = @\n", encoding="utf-8")
     monkeypatch.setattr(cli, "CONFIGS_DIR", work_dir)
     monkeypatch.setattr("sys.argv", ["done_that"])
 
@@ -422,7 +410,8 @@ def test_invalid_localized_text_reports_the_nested_field(
     contents = path.read_text(encoding="utf-8")
     path.write_text(
         contents.replace(
-            'name = "Sample game"', 'name = { en = "Sample game", ru = { en = "Wrong" } }'
+            'name = "Sample game"',
+            'name = { en = "Sample game", ru = { en = "Wrong" } }',
         ),
         encoding="utf-8",
     )

@@ -33,7 +33,10 @@ class Product(ABC):
         self.name = name
 
     def check_ownership(self) -> bool:
-        ownership: bool = self.platform.ownership_check({self.id_at_platform})
+        product_id = (
+            self.uid if self.platform.platform_name == "local" else self.id_at_platform
+        )
+        ownership: bool = self.platform.ownership_check({product_id})
         self.ownership = ownership
         return ownership
 

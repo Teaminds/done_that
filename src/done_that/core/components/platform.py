@@ -14,9 +14,7 @@ class Platform(ABC):
     owned_ids: set
 
     def __init__(self) -> None:
-        self.owned_ids = {
-            "",
-        }
+        self.owned_ids = set()
 
     def ownership_check(self, ids_on_platform: set[str]) -> bool:
         for id in ids_on_platform:

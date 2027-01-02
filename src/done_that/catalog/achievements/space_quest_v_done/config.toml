@@ -1,13 +1,16 @@
 game = "space_quest_v"
 [name]
 en = '"Space Quest V (1993)" is done!'
+fr = "« Space Quest V (1993) » est terminé !"
 ru = '"Space Quest V (1993)" пройдена!'
 [description]
 en = "Complete the crew’s adventure in Space Quest V."
+fr = "Terminez l’aventure de l’équipage dans Space Quest V."
 ru = "Доведите до конца приключение экипажа в Space Quest V."
 
 [unlock_instructions]
 en = "Save in the transporter room during the final evacuation. Select the folder containing that save and click Check."
+fr = "Sauvegardez dans la salle de téléportation pendant l’évacuation finale. Sélectionnez le dossier contenant cette sauvegarde, puis cliquez sur « Vérifier »."
 ru = "Во время финальной эвакуации сохранитесь в комнате с телепортом. Укажите папку с этим сохранением и нажмите «Проверить»."
 
 [contributions.sci_programmers_wiki]
@@ -15,6 +18,7 @@ contribution_type = "source"
 who_name = "[SCI Programmers Wiki](https://sciwiki.sierrahelp.com)"
 [contributions.sci_programmers_wiki.description]
 en = "The SCI documentation explained how the engine stores game state and indexes save slots."
+fr = "La documentation de SCI explique comment le moteur enregistre l’état du jeu et indexe les emplacements de sauvegarde."
 ru = "Документация SCI объяснила, как движок хранит состояние игры и ведёт список слотов сохранения."
 
 [contributions.sluicebox]
@@ -22,6 +26,7 @@ contribution_type = "source"
 who_name = "[sluicebox](https://github.com/sluicebox/sci-scripts)"
 [contributions.sluicebox.description]
 en = "The decompiled Space Quest V scripts helped identify the transporter room and the story state that marks the final evacuation."
+fr = "Les scripts décompilés de Space Quest V ont permis d’identifier la salle de téléportation et l’état du scénario correspondant à l’évacuation finale."
 ru = "Декомпилированные скрипты Space Quest V помогли определить номер комнаты с телепортом и сюжетное состояние, соответствующее финальной эвакуации."
 
 [contributions.dclimplode]
@@ -29,11 +34,11 @@ contribution_type = "asset"
 who_name = "[dclimplode](https://pypi.org/project/dclimplode/)"
 [contributions.dclimplode.description]
 en = "This Python package lets Done That decompress the PKWARE DCL data in Space Quest V saves."
-ru = "Этот Python-пакет позволяет Done That распаковывать данные в формате PKWARE DCL из сохранений Space Quest V."
 fr = "Ce paquet Python décompresse les données au format PKWARE DCL des sauvegardes de Space Quest V."
+ru = "Этот Python-пакет позволяет Done That распаковывать данные в формате PKWARE DCL из сохранений Space Quest V."
 [contributions.dclimplode.licenses]
-"dclimplode (MIT)" = "dclimplode.txt"
-"blast (zlib)" = "blast.txt"
 "StormLib pklib (MIT)" = "stormlib-pklib.txt"
-"pybind11 (BSD-3-Clause)" = "pybind11.txt"
 "Windows pthreads (BSD-3-Clause)" = "winpthreads.txt"
+"blast (zlib)" = "blast.txt"
+"dclimplode (MIT)" = "dclimplode.txt"
+"pybind11 (BSD-3-Clause)" = "pybind11.txt"
