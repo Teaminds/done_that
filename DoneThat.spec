@@ -134,6 +134,7 @@ analysis = Analysis(
     pathex=[str(source)],
     datas=datas,
     hiddenimports=hidden_imports,
+    runtime_hooks=[str(root / "debug_runtime.py")] if options.debug else [],
     # Core uses the physical implementation files to distinguish catalog drafts.
     module_collection_mode=dict.fromkeys(hidden_imports, "pyz+py"),
 )

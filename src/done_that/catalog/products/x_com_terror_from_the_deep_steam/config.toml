@@ -1,0 +1,8 @@
+id_at_platform = "7650"
+name = "X-COM: Terror from the Deep"
+platform = "local"
+potential_save_folder = [
+  'C:\Program Files (x86)\Steam\steamapps\common\X-COM Terror from the Deep\TFD',
+  '{GamesFolder}/X-COM Terror from the Deep/TFD',
+  '{GamesFolder}/X-COM Terror from the Deep',
+]

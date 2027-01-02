@@ -230,14 +230,13 @@ class AchievementPage(ModalScrollArea):
             self.show_feedback(self.ui.text("choose_save_folder_required"))
             return False
         try:
-            valid = self.core.game_set_save_folder(
+            saved = self.core.game_set_save_folder(
                 self.achievement.game.uid, Path(text)
             )
         except (OSError, ValueError):
+            saved = False
+        if not saved:
             self.show_feedback(self.ui.text("invalid_save_folder"))
-            return False
-        if not valid:
-            self.show_feedback(self.ui.text("no_game_saves"))
             return False
         self.update_status()
         self.show_feedback("")

@@ -8,9 +8,8 @@ from done_that.core.components import game as game_module
 from done_that.core.components.platform import Platform
 
 
-@pytest.mark.parametrize("method", ["manual", "autofill"])
-def test_selecting_a_save_folder_persists_path_and_matching_local_ownership(
-    core, game, product, achievement, save_folder, profile_path, make_product, method
+def test_autodetect_persists_path_and_matching_local_ownership(
+    core, game, product, achievement, save_folder, profile_path, make_product
 ):
     unmatched = make_product("different-edition")
     store = Platform()
@@ -19,11 +18,8 @@ def test_selecting_a_save_folder_persists_path_and_matching_local_ownership(
     (save_folder / f"{external.id_at_platform}.save").touch()
     game.products.update({unmatched, external})
 
-    if method == "autofill":
-        product.potential_save_folder = (str(save_folder),)
-        assert core.game_autofill_game_save_path(game.uid) == save_folder
-    else:
-        assert core.game_set_save_folder(game.uid, save_folder)
+    product.potential_save_folder = (str(save_folder),)
+    assert core.game_autofill_game_save_path(game.uid) == save_folder
 
     assert game.save_folder == save_folder
     assert product.check_ownership()
@@ -34,15 +30,13 @@ def test_selecting_a_save_folder_persists_path_and_matching_local_ownership(
         "save_folder": str(save_folder),
         "done": False,
     }
-    assert product.id_at_platform in profile["owned_products_local"]
-    assert unmatched.id_at_platform not in profile["owned_products_local"]
-    assert external.id_at_platform not in profile["owned_products_local"]
+    assert profile["owned_products_local"] == [product.uid]
 
 
 @pytest.mark.parametrize(
     "has_saved_folder", [False, True], ids=["first-selection", "replacement"]
 )
-def test_rejecting_a_folder_preserves_path_ownership_and_profile(
+def test_saving_a_manual_path_persists_it_without_probing(
     core,
     game,
     product,
@@ -51,37 +45,63 @@ def test_rejecting_a_folder_preserves_path_ownership_and_profile(
     profile_path,
     work_dir,
     has_saved_folder,
+    monkeypatch,
 ):
-    invalid_folder = work_dir / "unrelated"
-    invalid_folder.mkdir()
+    missing_folder = work_dir / "missing"
+    check_folder = Mock(side_effect=AssertionError("Manual path was probed"))
+    monkeypatch.setattr(product, "check_save_folder", check_folder)
     if has_saved_folder:
         assert core.game_set_save_folder(game.uid, save_folder)
-    previous_folder = game.save_folder
-    previous_profile = profile_path.read_bytes()
+        core.set_local_product_ownership(product.uid, True)
 
-    assert not core.game_set_save_folder(game.uid, invalid_folder)
+    assert core.game_set_save_folder(game.uid, missing_folder)
 
-    assert game.save_folder == previous_folder
+    check_folder.assert_not_called()
+    assert game.save_folder == missing_folder
     assert product.check_ownership() is has_saved_folder
-    assert profile_path.read_bytes() == previous_profile
+    profile = json.loads(profile_path.read_bytes())
+    assert profile["achievements"][achievement.uid]["save_folder"] == str(
+        missing_folder
+    )
 
 
-def test_autofill_reuses_valid_saved_path_and_records_missing_ownership(
-    core, game, product, save_folder, profile_path, work_dir
+def test_autofill_reuses_a_saved_path_without_probing(
+    core, game, product, save_folder, profile_path, work_dir, monkeypatch
 ):
     other_folder = work_dir / "other-saves"
     other_folder.mkdir()
     (other_folder / f"{product.id_at_platform}.save").touch()
     product.potential_save_folder = (str(other_folder),)
-    game.save_folder = save_folder
-    assert not product.check_ownership()
+    assert core.game_set_save_folder(game.uid, save_folder)
+    check_folder = Mock(side_effect=AssertionError("Saved path was probed"))
+    monkeypatch.setattr(product, "check_save_folder", check_folder)
 
     assert core.game_autofill_game_save_path(game.uid) == save_folder
 
     assert game.save_folder == save_folder
-    assert product.check_ownership()
+    check_folder.assert_not_called()
+    assert not product.check_ownership()
     profile = json.loads(profile_path.read_text(encoding="utf-8"))
-    assert product.id_at_platform in profile["owned_products_local"]
+    assert product.uid not in profile["owned_products_local"]
+
+
+def test_forced_autofill_prefers_valid_saved_path_and_recognizes_ownership(
+    core, game, product, achievement, save_folder, profile_path, work_dir
+):
+    other_folder = work_dir / "other-saves"
+    other_folder.mkdir()
+    (other_folder / f"{product.id_at_platform}.save").touch()
+    product.potential_save_folder = (str(other_folder),)
+    assert core.game_set_save_folder(game.uid, save_folder)
+    assert not product.check_ownership()
+
+    assert core.game_autofill_game_save_path(game.uid, force=True) == save_folder
+
+    assert game.save_folder == save_folder
+    assert product.check_ownership()
+    profile = json.loads(profile_path.read_bytes())
+    assert profile["achievements"][achievement.uid]["save_folder"] == str(save_folder)
+    assert product.uid in profile["owned_products_local"]
 
 
 @pytest.mark.parametrize("force", [False, True], ids=["normal", "forced"])
@@ -89,18 +109,17 @@ def test_autofill_with_no_candidate_handles_the_saved_path(
     core, game, product, achievement, save_folder, profile_path, force
 ):
     assert core.game_set_save_folder(game.uid, save_folder)
+    core.set_local_product_ownership(product.uid, True)
     (save_folder / f"{product.id_at_platform}.save").unlink()
 
-    assert core.game_autofill_game_save_path(game.uid, force=force) is None
+    found = core.game_autofill_game_save_path(game.uid, force=force)
 
-    expected_folder = save_folder if force else None
-    assert game.save_folder == expected_folder
+    assert found == (None if force else save_folder)
+    assert game.save_folder == save_folder
     assert product.check_ownership()
     profile = json.loads(profile_path.read_text(encoding="utf-8"))
-    assert profile["achievements"][achievement.uid]["save_folder"] == str(
-        expected_folder
-    )
-    assert product.id_at_platform in profile["owned_products_local"]
+    assert profile["achievements"][achievement.uid]["save_folder"] == str(save_folder)
+    assert product.uid in profile["owned_products_local"]
 
 
 def test_failed_profile_replace_rolls_back_folder_and_new_ownership(
@@ -117,9 +136,10 @@ def test_failed_profile_replace_rolls_back_folder_and_new_ownership(
     game.products.add(previously_owned)
     previous_folder = work_dir / "previous-saves"
     previous_folder.mkdir()
-    (previous_folder / f"{previously_owned.id_at_platform}.save").touch()
+    # A stale previously saved path should lead to the configured alternative.
     (save_folder / f"{previously_owned.id_at_platform}.save").touch()
     assert core.game_set_save_folder(game.uid, previous_folder)
+    core.set_local_product_ownership(previously_owned.uid, True)
     assert previously_owned.check_ownership()
     assert not product.check_ownership()
     previous_profile = profile_path.read_bytes()
@@ -141,8 +161,8 @@ def test_failed_profile_replace_rolls_back_folder_and_new_ownership(
     assert core.game_autofill_game_save_path(game.uid, force=True) == save_folder
     profile = json.loads(profile_path.read_text(encoding="utf-8"))
     assert profile["achievements"][achievement.uid]["save_folder"] == str(save_folder)
-    assert product.id_at_platform in profile["owned_products_local"]
-    assert previously_owned.id_at_platform in profile["owned_products_local"]
+    assert product.uid in profile["owned_products_local"]
+    assert previously_owned.uid in profile["owned_products_local"]
 
 
 @pytest.mark.parametrize(

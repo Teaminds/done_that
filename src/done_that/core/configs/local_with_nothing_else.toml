@@ -1,6 +1,6 @@
 [platforms]
-mode = "only"
 ids = ["local"]
+mode = "only"
 
 [games]
 mode = "none"

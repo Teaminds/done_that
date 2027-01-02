@@ -42,9 +42,10 @@ def test_evaluate_requires_both_a_valid_save_and_ownership(
 
 
 def test_evaluate_rolls_back_a_new_achievement_when_profile_write_fails(
-    core, game, achievement, save_folder, profile_path, monkeypatch
+    core, game, product, achievement, save_folder, profile_path, monkeypatch
 ):
     assert core.game_set_save_folder(game.uid, save_folder)
+    core.set_local_product_ownership(product.uid, True)
     previous_profile = profile_path.read_bytes()
     with monkeypatch.context() as patch:
         patch.setattr(core, "place_save_in", Mock(side_effect=OSError("Write failed")))
@@ -60,8 +61,10 @@ def test_evaluate_rolls_back_a_new_achievement_when_profile_write_fails(
     assert profile["achievements"][achievement.uid]["done"] is True
 
 
-@pytest.mark.parametrize("saved_path", ["valid", "missing", "invalid", "unreadable"])
-def test_recheck_resolves_one_folder_per_game_and_persists_every_result(
+@pytest.mark.parametrize(
+    "saved_path", ["valid", "unset", "empty", "stale", "stale-no-candidate"]
+)
+def test_recheck_searches_saved_and_candidate_paths(
     core,
     game,
     product,
@@ -74,45 +77,47 @@ def test_recheck_resolves_one_folder_per_game_and_persists_every_result(
 ):
     other = make_achievement("second-achievement", game)
     stale_folder = save_folder.parent / "stale"
+    missing = saved_path == "stale-no-candidate"
+    expected_folder = stale_folder if missing else save_folder
     if saved_path == "valid":
-        game.save_folder = save_folder
-    elif saved_path != "missing":
-        game.save_folder = stale_folder
-    if saved_path == "unreadable":
-        original_check = product.check_save_folder
+        assert core.game_set_save_folder(game.uid, save_folder)
+    elif saved_path in ("stale", "stale-no-candidate"):
+        assert core.game_set_save_folder(game.uid, stale_folder)
+    elif saved_path == "empty":
+        game.save_folder_text = ""
+    for checked in (achievement, other):
+        checked.save_validation.evaluate_save_files.return_value = not missing
 
-        def check_folder(path):
-            if path == stale_folder:
-                raise PermissionError("Unreadable saved folder")
-            return original_check(path)
-
-        monkeypatch.setattr(product, "check_save_folder", check_folder)
-
-    product.potential_save_folder = (str(save_folder),)
+    # The valid saved path is not in the configured candidate list.
+    product.potential_save_folder = (
+        () if saved_path == "valid" or missing else (str(save_folder),)
+    )
+    check_folder = Mock(wraps=product.check_save_folder)
+    monkeypatch.setattr(product, "check_save_folder", check_folder)
     autofill = Mock(wraps=game.autofill_save_folder)
     monkeypatch.setattr(game, "autofill_save_folder", autofill)
 
     core.recheck_all_achievements()
 
-    if saved_path == "valid":
-        autofill.assert_not_called()
-    else:
-        autofill.assert_called_once_with(force=True)
-    assert game.save_folder == save_folder
-    assert product.check_ownership()
+    autofill.assert_called_once_with(force=True)
+    check_folder.assert_called()
+    assert game.save_folder == expected_folder
+    assert product.check_ownership() is (not missing)
     profile = json.loads(profile_path.read_text(encoding="utf-8"))
-    assert product.id_at_platform in profile["owned_products_local"]
+    assert (product.uid in profile["owned_products_local"]) is (not missing)
     for checked in (achievement, other):
-        checked.save_validation.evaluate_save_files.assert_called_once_with(save_folder)
-        assert checked.done
+        checked.save_validation.evaluate_save_files.assert_called_once_with(
+            expected_folder
+        )
+        assert checked.done is (not missing)
         assert profile["achievements"][checked.uid] == {
-            "save_folder": str(save_folder),
-            "done": True,
+            "save_folder": str(expected_folder),
+            "done": checked.done,
         }
 
 
 def test_recheck_continues_after_validator_error_and_keeps_earned_achievements(
-    core, game, achievement, save_folder, profile_path, make_achievement
+    core, game, product, achievement, save_folder, profile_path, make_achievement
 ):
     broken = achievement
     broken.save_validation.evaluate_save_files.side_effect = OSError("Unreadable save")
@@ -121,6 +126,7 @@ def test_recheck_continues_after_validator_error_and_keeps_earned_achievements(
     earned.save_validation.evaluate_save_files.return_value = False
     pending = make_achievement("pending", game)
     assert core.game_set_save_folder(game.uid, save_folder)
+    core.set_local_product_ownership(product.uid, True)
 
     core.recheck_all_achievements()
 
@@ -150,8 +156,6 @@ def test_recheck_skips_an_unavailable_game_and_checks_later_games(
     monkeypatch,
     search_error,
 ):
-    stale_folder = save_folder.parent / "stale"
-    game.save_folder = stale_folder
     if search_error:
         autofill = Mock(side_effect=ValueError("Invalid candidate"))
         monkeypatch.setattr(game, "autofill_save_folder", autofill)
@@ -160,11 +164,12 @@ def test_recheck_skips_an_unavailable_game_and_checks_later_games(
     core.games[other_game.uid] = other_game
     other = make_achievement("other-achievement", other_game)
     assert core.game_set_save_folder(other_game.uid, save_folder)
+    core.set_local_product_ownership(product.uid, True)
 
     core.recheck_all_achievements()
 
     achievement.save_validation.evaluate_save_files.assert_not_called()
     assert not achievement.done
-    assert game.save_folder == stale_folder
+    assert game.save_folder is None
     other.save_validation.evaluate_save_files.assert_called_once_with(save_folder)
     assert other.done

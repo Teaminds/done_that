@@ -53,7 +53,9 @@ class UiTranslations:
         try:
             return message.format(**values)
         except (AttributeError, IndexError, KeyError, ValueError) as error:
-            code = self.language if key in self._localized_messages else DEFAULT_LANGUAGE
+            code = (
+                self.language if key in self._localized_messages else DEFAULT_LANGUAGE
+            )
             path = TRANSLATIONS_DIR / f"{code}.toml"
             raise ConfigError(
                 f"{path} | $.{key} | Invalid UI message format: {error}"

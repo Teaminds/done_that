@@ -1,0 +1,8 @@
+name = "X-COM: Terror from the Deep"
+products = ["x_com_terror_from_the_deep_steam"]
+year = "1995"
+
+[description]
+en = "Defend Earth against an alien threat from the ocean depths. Build underwater bases, research alien technology, and command aquanauts in turn-based battles."
+fr = "Défendez la Terre contre une menace extraterrestre venue des profondeurs de l’océan. Construisez des bases sous-marines, étudiez les technologies extraterrestres et commandez vos plongeurs au cours de combats au tour par tour."
+ru = "Защитите Землю от пришельцев из глубин океана. Стройте подводные базы, изучайте технологии противника и командуйте акванавтами в пошаговых боях."

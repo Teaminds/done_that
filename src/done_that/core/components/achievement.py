@@ -72,12 +72,12 @@ class Achievement:
 
     def export(self) -> dict:
         result = {}
-        result["save_folder"] = str(self.game.save_folder)
+        result["save_folder"] = self.game.save_folder_text
         result["done"] = self.done
         return result
 
     def update(self, save_dict: dict):
-        self.game.set_save_folder(Path(save_dict["save_folder"]))
+        self.game.save_folder_text = save_dict["save_folder"]
         self.done = save_dict["done"]
 
     @classmethod
@@ -87,7 +87,7 @@ class Achievement:
             "required": ["game", "name", "description"],
             "additionalProperties": False,
             "properties": {
-                "game": {"type": "string", "minLength": 1, "maxLength": 30},
+                "game": {"type": "string", "minLength": 1, "maxLength": 60},
                 "images": {
                     "type": "object",
                     "propertyNames": {

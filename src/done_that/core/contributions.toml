@@ -3,8 +3,8 @@ contribution_type = "asset"
 who_name = "[Python](https://www.python.org/)"
 [python.description]
 en = "Done That is written in Python 3.11 or newer and uses its standard library. The standalone Windows app includes the Python runtime."
-ru = "Done That написан на Python 3.11 или новее и использует его стандартную библиотеку. В автономную сборку для Windows входит интерпретатор Python."
 fr = "Done That est écrit en Python 3.11 ou ultérieur et utilise sa bibliothèque standard. L’application Windows autonome inclut l’interpréteur Python."
+ru = "Done That написан на Python 3.11 или новее и использует его стандартную библиотеку. В автономную сборку для Windows входит интерпретатор Python."
 [python.licenses]
 "Python (PSF-2.0)" = "python.txt"
 
@@ -13,8 +13,8 @@ contribution_type = "asset"
 who_name = "[platformdirs](https://pypi.org/project/platformdirs/)"
 [platformdirs.description]
 en = "Done That uses platformdirs to find the user’s Documents folder when looking for saves."
-ru = "Done That использует platformdirs, чтобы найти папку пользователя «Документы» при поиске сохранений."
 fr = "Done That utilise platformdirs pour trouver le dossier Documents lors de la recherche de sauvegardes."
+ru = "Done That использует platformdirs, чтобы найти папку пользователя «Документы» при поиске сохранений."
 [platformdirs.licenses]
 MIT = "platformdirs.txt"
 
@@ -23,11 +23,11 @@ contribution_type = "asset"
 who_name = "[jsonschema](https://pypi.org/project/jsonschema/)"
 [jsonschema.description]
 en = "Validates catalog configuration and profile data. Its dependencies include typing-extensions on Python 3.11 and 3.12."
-ru = "Проверяет конфигурацию каталога и данные профиля. На Python 3.11 и 3.12 также используется зависимость typing-extensions."
 fr = "Valide la configuration du catalogue et les données de profil. Ses dépendances incluent typing-extensions sous Python 3.11 et 3.12."
+ru = "Проверяет конфигурацию каталога и данные профиля. На Python 3.11 и 3.12 также используется зависимость typing-extensions."
 [jsonschema.licenses]
-"jsonschema (MIT)" = "jsonschema.txt"
 "attrs (MIT)" = "attrs.txt"
+"jsonschema (MIT)" = "jsonschema.txt"
 "jsonschema-specifications (MIT)" = "jsonschema-specifications.txt"
 "referencing (MIT)" = "referencing.txt"
 "rpds-py (MIT)" = "rpds-py.txt"

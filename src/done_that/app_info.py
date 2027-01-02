@@ -3,7 +3,6 @@ from pathlib import Path
 
 from .core.components.utils import load_toml, validate_config
 
-
 APP_NAME = "Done That"
 _PACKAGE_DIR = Path(__file__).resolve().parent
 _PROJECT_DIR = (

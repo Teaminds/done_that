@@ -1,19 +1,21 @@
 from pathlib import Path
 from importlib import import_module
 from typing import cast, Any
-import json
 import os
+
+from done_that.app_info import read_app_info
+
+from .components.save_system import SaveSystem
 from .components.platform import Platform
 from .components.product import Product
 from .components.game import Game
 from .components.achievement import Achievement
 from .components.profile import THEME_OPTIONS, Profile
 from .components.utils import (
+    ConfigError,
     config_includes_uid,
     load_toml,
     sign,
-    load_check,
-    load_save_from,
     validate_config,
 )
 from .components.save_validation import SaveValidation
@@ -22,8 +24,8 @@ from .components.contribution import CONTRIBUTIONS_CONFIG_SCHEMA, Contribution
 
 CONFIGS_DIR = Path(__file__).resolve().parent / "configs"
 CATALOG_DIR = Path(__file__).resolve().parent.parent / "catalog"
-PROFILE_PATH = Path(os.environ["LOCALAPPDATA"]) / "DoneThat" / "profile.json"
-# PROFILE_PATH = Path(__file__).resolve().parent.parent / "profile" / "profile.json"
+SAVE_PATH = Path(os.environ["LOCALAPPDATA"]) / "DoneThat" / "save.json"
+DEBUG_SAVE_PATH = Path(__file__).resolve().parent.parent / "profile" / "save.json"
 
 
 class Core:
@@ -38,8 +40,9 @@ class Core:
     credits: dict[str, list[Contribution]]
     how_it_works_title: LocalizedText
     how_it_works_content: LocalizedText
+    save_system: SaveSystem
 
-    def __init__(self, config, *, config_path: Path | None = None):
+    def __init__(self, config, *, config_path: Path | None = None, debug: bool = False):
         config_id = str(config_path) if config_path is not None else "including_config"
         self.validate_including_config(config, config_id)
         self.config = config
@@ -55,6 +58,7 @@ class Core:
             "owned_products_local": [],
             "achievements": {},
         }
+        self.save_system = SaveSystem(DEBUG_SAVE_PATH if debug else SAVE_PATH, 1)
 
         def check_if_uid_is_included(section_name: str, uid: str) -> bool:
             return config_includes_uid(config[section_name], uid)
@@ -103,7 +107,7 @@ class Core:
                 if check_if_uid_is_included("contributions", uid)
             ]
 
-        load_dict = load_save_from(PROFILE_PATH)
+        load_dict = self.save_system.load()
 
         catalog_config_path = CATALOG_DIR / "config.toml"
         catalog_config = load_toml(catalog_config_path)
@@ -135,9 +139,6 @@ class Core:
                     load_contributions(entries, directory)
                 )
 
-        if load_dict and not load_check(load_dict):
-            load_dict = None
-
         profile_data = load_dict["profile"] if load_dict else {}
         self.profile = Profile(
             profile_data.get("uid"),
@@ -160,21 +161,6 @@ class Core:
                     cls = cast(type[Platform], getattr(module, "Implementation"))
                     self.platforms[platform_name] = cls()
 
-        if load_dict:
-            if "local" in self.platforms:
-                self.platforms["local"].mark_as_owned(load_dict["owned_products_local"])
-                self.platforms["local"].mark_as_owned(
-                    load_dict["non_actual_save_data"]["owned_products_local"]
-                )
-
-            else:
-                self.non_actual_save_data["owned_products_local"].extend(
-                    load_dict["owned_products_local"]
-                )
-                self.non_actual_save_data["owned_products_local"].extend(
-                    load_dict["non_actual_save_data"]["owned_products_local"]
-                )
-
         product_names = (
             get_uids_from_catalog_subfolder_names("products") if self.platforms else []
         )
@@ -185,16 +171,20 @@ class Core:
                 product_config_path = (
                     CATALOG_DIR / "products" / product_name / "config.toml"
                 )
-                if product_config_path.is_file() and product_config_path.with_name(
-                    "product.py"
-                ).is_file():
+                if (
+                    product_config_path.is_file()
+                    and product_config_path.with_name("product.py").is_file()
+                ):
                     product_config = load_toml(product_config_path)
                     platform = product_config.get("platform")
                     if isinstance(platform, str) and platform in excluded_platforms:
                         continue
-                    if Product.validate_config(
-                        product_config, str(product_config_path)
-                    ) and product_config["platform"] in self.platforms:
+                    if (
+                        Product.validate_config(
+                            product_config, str(product_config_path)
+                        )
+                        and product_config["platform"] in self.platforms
+                    ):
                         module = import_module(
                             f"done_that.catalog.products.{product_name}.product"
                         )
@@ -210,6 +200,20 @@ class Core:
                             product_localized_name,
                         )
 
+        if load_dict:
+            local_platform = self.platforms.get("local")
+            for block in (load_dict, load_dict["non_actual_save_data"]):
+                for uid in block["owned_products_local"]:
+                    product = self.products.get(uid)
+                    if (
+                        local_platform is not None
+                        and product is not None
+                        and product.platform is local_platform
+                    ):
+                        local_platform.mark_as_owned(uid)
+                    else:
+                        self.non_actual_save_data["owned_products_local"].append(uid)
+
         game_names = (
             get_uids_from_catalog_subfolder_names("games") if self.products else []
         )
@@ -222,9 +226,13 @@ class Core:
                 if (game_config_path).is_file():
                     game_config = load_toml(game_config_path)
                     product_ids = game_config.get("products")
-                    if isinstance(product_ids, list) and product_ids and all(
-                        isinstance(uid, str) and uid in excluded_products
-                        for uid in product_ids
+                    if (
+                        isinstance(product_ids, list)
+                        and product_ids
+                        and all(
+                            isinstance(uid, str) and uid in excluded_products
+                            for uid in product_ids
+                        )
                     ):
                         continue
                     if Game.validate_config(game_config, str(game_config_path)):
@@ -260,15 +268,18 @@ class Core:
                 continue
             achievement_dir = CATALOG_DIR / "achievements" / achievement_name
             achievement_config_path = achievement_dir / "config.toml"
-            if not achievement_config_path.is_file() or not (
-                achievement_dir / "save_validation.py"
-            ).is_file():
+            if (
+                not achievement_config_path.is_file()
+                or not (achievement_dir / "save_validation.py").is_file()
+            ):
                 continue
             achievement_config = load_toml(achievement_config_path)
             game = achievement_config.get("game")
             if isinstance(game, str) and game in excluded_games:
                 continue
-            Achievement.validate_config(achievement_config, str(achievement_config_path))
+            Achievement.validate_config(
+                achievement_config, str(achievement_config_path)
+            )
             if achievement_config["game"] not in self.games:
                 continue
 
@@ -332,7 +343,13 @@ class Core:
         self.place_save_in()
 
     def get_save_dict(self):
-        result = {}
+        app_version, _ = read_app_info()
+        if app_version is None:
+            raise ConfigError("Application version is unavailable")
+        result = {
+            "save_version": self.save_system.antisipated_save_data_format_version,
+            "app_version": app_version,
+        }
 
         result["non_actual_save_data"] = self.non_actual_save_data
 
@@ -348,9 +365,11 @@ class Core:
             result["achievements"][achievement_name] = achievement.export()
 
         result["sig"] = sign(
-            str(self.profile.uid),
-            result["achievements"],
-            result["non_actual_save_data"],
+            {
+                "profile_id": str(self.profile.uid),
+                "achievements": result["achievements"],
+                "non_actual_save_data": result["non_actual_save_data"],
+            }
         )
 
         return result
@@ -437,19 +456,7 @@ class Core:
         return validate_config(catalog_config, config_dict, config_id)
 
     def place_save_in(self):
-        data = self.get_save_dict()
-        payload = json.dumps(data, ensure_ascii=False, indent=2)
-        PROFILE_PATH.parent.mkdir(parents=True, exist_ok=True)
-        temp_path = PROFILE_PATH.with_suffix(".json.tmp")
-        temp_path.write_text(payload, encoding="utf-8")
-        temp_path.replace(PROFILE_PATH)
-
-    def hard_load(self, config: dict | None):
-        load_dict = load_save_from(PROFILE_PATH)
-        if load_dict and load_check(load_dict):
-            if not config:
-                config = self.config
-            self.__init__(config)
+        self.save_system.place_in_save_file(self.get_save_dict())
 
     def _mark_achievement_done(self, achievement_uid: str):
         if achievement_uid in self.achievements:
@@ -475,10 +482,10 @@ class Core:
 
         for game, achievements in achievements_by_game.items():
             try:
-                folder = self._recheck_save_folder(game)
+                self.game_autofill_game_save_path(game.uid, force=True)
             except (OSError, RuntimeError, ValueError):
                 continue
-            if folder is None:
+            if game.save_folder is None:
                 continue
 
             for achievement in achievements:
@@ -487,26 +494,14 @@ class Core:
                 except (OSError, RuntimeError, ValueError):
                     continue
 
-    def _recheck_save_folder(self, game: Game) -> Path | None:
-        folder = game.save_folder
-        if folder is not None:
-            try:
-                valid = game.check_save_folder(folder)
-            except (OSError, ValueError):
-                valid = False
-            if valid:
-                self._persist_save_folder_and_ownership(game, folder, folder)
-                return folder
-        return self.game_autofill_game_save_path(game.uid, force=True)
-
     def game_set_save_folder(self, game_uid: str, save_folder: Path) -> bool:
         game = self.games.get(game_uid)
         if game is None:
             return False
-        previous = game.save_folder
-        if not game.set_save_folder(save_folder):
-            return False
-        self._persist_save_folder_and_ownership(game, previous, save_folder)
+        if game.save_folder != save_folder:
+            previous = game.save_folder_text
+            game.set_save_folder(save_folder)
+            self._persist_save_folder_and_ownership(game, previous)
         return True
 
     def game_remove_save_folder(
@@ -523,31 +518,36 @@ class Core:
         game = self.games.get(game_uid)
         if game is None:
             return None
-        previous = game.save_folder
+        has_saved_folder = game.save_folder is not None
+        previous = game.save_folder_text
         folder = game.autofill_save_folder(force=force)
-        self._persist_save_folder_and_ownership(game, previous, folder)
+        if folder is not None and (force or not has_saved_folder):
+            self._persist_save_folder_and_ownership(game, previous, folder)
         return folder
 
     def _persist_save_folder_and_ownership(
-        self, game: Game, previous: Path | None, validated_folder: Path | None
+        self,
+        game: Game,
+        previous: str,
+        detected_folder: Path | None = None,
     ):
         newly_owned: list[Product] = []
         try:
-            if validated_folder is not None:
+            if detected_folder is not None:
                 for product in game.products:
                     if (
                         product.platform.platform_name == "local"
                         and not product.check_ownership()
-                        and product.check_save_folder(validated_folder)
+                        and product.check_save_folder(detected_folder)
                     ):
-                        product.platform.set_ownership(product.id_at_platform, True)
+                        product.platform.set_ownership(product.uid, True)
                         newly_owned.append(product)
-            if game.save_folder != previous or newly_owned:
+            if game.save_folder_text != previous or newly_owned:
                 self.place_save_in()
         except (OSError, ValueError):
-            game.save_folder = previous
+            game.save_folder_text = previous
             for product in newly_owned:
-                product.platform.set_ownership(product.id_at_platform, False)
+                product.platform.set_ownership(product.uid, False)
             raise
 
     def mark_local_product_as_owned(self, local_product_uid: str):
@@ -561,11 +561,11 @@ class Core:
         if owned == previous:
             return
 
-        product.platform.set_ownership(product.id_at_platform, owned)
+        product.platform.set_ownership(product.uid, owned)
         try:
             self.place_save_in()
         except OSError:
-            product.platform.set_ownership(product.id_at_platform, previous)
+            product.platform.set_ownership(product.uid, previous)
             raise
 
     def update_language(self, language_code: str) -> None:

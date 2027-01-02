@@ -36,50 +36,7 @@ def load_toml(path: Path) -> dict:
         raise ConfigError(f"{path} | Cannot read TOML: {reason}") from error
 
 
-def load_check(load_dict: dict) -> bool:
-    if (
-        len(load_dict) == 5
-        and "profile" in load_dict
-        and "owned_products_local" in load_dict
-        and "achievements" in load_dict
-        and "sig" in load_dict
-        and "non_actual_save_data" in load_dict
-    ):
-        load_profile_uid = str(load_dict["profile"].get("uid", " "))
-        if (
-            sign(
-                load_profile_uid,
-                load_dict["achievements"],
-                load_dict["non_actual_save_data"],
-            )
-            == load_dict["sig"]
-        ):
-            return True
-    return False
-
-
-def load_save_from(save_path: Path) -> dict | None:
-    try:
-        with save_path.open("r", encoding="utf-8") as file:
-            data = json.load(file)
-    except FileNotFoundError:
-        return None
-    except json.JSONDecodeError:
-        return None
-    if not isinstance(data, dict):
-        raise ValueError("Профиль должен быть JSON-объектом")
-    return data
-
-
-def sign(
-    profile_id: str, achievements_save_block: dict, non_actual_save_data: dict
-) -> str:
-    data = {
-        "format": "done_that_save_v1",
-        "profile_id": profile_id,
-        "achievements": achievements_save_block,
-        "non_actual_save_data": non_actual_save_data,
-    }
+def sign(data: dict) -> str:
     payload = json.dumps(
         data, sort_keys=True, separators=(",", ":"), ensure_ascii=False
     )
@@ -99,7 +56,9 @@ def _schema_error_details(error: ValidationError) -> Iterator[tuple[str, str]]:
             for cause in relevant_errors:
                 yield from _schema_error_details(cause)
         else:
-            expected = " or ".join(str(cause.validator_value) for cause in error.context)
+            expected = " or ".join(
+                str(cause.validator_value) for cause in error.context
+            )
             yield error.json_path, f"Expected {expected}, got {error.instance!r}"
         return
 

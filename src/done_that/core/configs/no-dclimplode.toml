@@ -8,8 +8,8 @@ mode = "all"
 mode = "all"
 
 [achievements]
-mode = "except"
 ids = ["space_quest_v_done"]
+mode = "except"
 
 [languages]
 mode = "all"

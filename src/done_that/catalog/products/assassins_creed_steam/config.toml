@@ -1,0 +1,6 @@
+id_at_platform = "15100"
+name = "Assassin's Creed: Director's Cut Edition (Steam)"
+platform = "local"
+potential_save_folder = [
+  "%APPDATA%\\Ubisoft\\Assassin's Creed\\Saved Games",
+]

@@ -1,0 +1,8 @@
+id_at_platform = "1443430"
+name = "Rogue (Epyx DOS edition)"
+platform = "local"
+potential_save_folder = [
+  '%ProgramFiles(x86)%\Steam\steamapps\common\Rogue\c\ROGUE',
+  '%ProgramFiles%\Steam\steamapps\common\Rogue\c\ROGUE',
+  '{GamesFolder}/Rogue',
+]

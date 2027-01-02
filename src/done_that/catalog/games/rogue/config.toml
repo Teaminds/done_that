@@ -1,0 +1,8 @@
+name = "Rogue"
+products = ["rogue_steam"]
+year = "1980"
+
+[description]
+en = "Explore the Dungeons of Doom, where each expedition takes you through a new layout. Find the Amulet of Yendor and bring it back to the surface."
+fr = "Explorez les Dungeons of Doom, dont le plan change à chaque partie. Trouvez l’amulette de Yendor et rapportez-la à la surface."
+ru = "Исследуйте Подземелья Рока, которые меняются с каждой попыткой. Найдите Амулет Йендора и вынесите его на поверхность."

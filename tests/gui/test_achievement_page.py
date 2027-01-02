@@ -74,18 +74,11 @@ def assert_status(page, key):
     assert page.status.text() == page.ui.text("status", status=page.ui.text(key))
 
 
-def test_saving_an_edited_path_updates_folder_and_ownership(
+def test_saving_an_edited_path_updates_the_folder(
     show_page, core, achievement, product, work_dir
 ):
     page = show_page()
     folder = work_dir / "Сохранения игры"
-    original_save = core.game_set_save_folder.side_effect
-
-    def save_with_ownership(game_uid, path):
-        product.check_ownership.return_value = True
-        return original_save(game_uid, path)
-
-    core.game_set_save_folder.side_effect = save_with_ownership
     assert not page.product_checkboxes[product].isChecked()
 
     page.path_input.setFocus()
@@ -95,8 +88,7 @@ def test_saving_an_edited_path_updates_folder_and_ownership(
     core.game_set_save_folder.assert_called_once_with(achievement.game.uid, folder)
     core.evaluate_achievement.assert_not_called()
     assert achievement.game.save_folder == folder
-    assert page.product_checkboxes[product].isChecked()
-    assert page.ownership_status.text() == page.ui.text("game_owned")
+    assert not page.product_checkboxes[product].isChecked()
     assert not page.feedback.isVisible()
 
 
@@ -104,7 +96,7 @@ def test_saving_an_edited_path_updates_folder_and_ownership(
     ("text", "result", "message"),
     [
         ("  ", None, "choose_save_folder_required"),
-        ("unrelated", False, "no_game_saves"),
+        ("unrelated", False, "invalid_save_folder"),
         ("unreadable", PermissionError("Unreadable folder"), "invalid_save_folder"),
         ("invalid-path", ValueError("Invalid path"), "invalid_save_folder"),
     ],
